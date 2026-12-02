@@ -669,6 +669,43 @@ The guide: <https://kinotvapp.github.io/kino-plugins/en/identity/>, <https://kin
   ofreces. Un Kino anterior no envía ninguno de los dos. En la fixture de nuvio del kit pon `removed: true` en una entrada de
   `available`, o en el repositorio para todos.
 
+## apiVersion 31 to 35 (Kino 0.9.93 and 0.9.94) / apiVersion 31 a 35 (Kino 0.9.93 y 0.9.94)
+
+The kit follows these; each item links to the docs site, <https://kinotvapp.github.io/kino-plugins/>.
+El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotvapp.github.io/kino-plugins/>.
+
+- **apiVersion 31, federation / federación:** `consumes` by `author`, `kino.plugins.callAll(alias, call, arg, { only })` and
+  `kino.plugins.providers(alias)` (at most 32 plugins of one owner; one failure never fails the rest), the `manage`
+  capability (`kino.manage.updates()` / `updateAll()`, see [protocol](https://kinotvapp.github.io/kino-plugins/protocol/#manage)),
+  bundles, `origin` on a title card and `go.uninstallPlugin`. `run.mjs` takes several `--provider <folder>`.
+  `consumes` por `author`, `callAll`, `providers`, la capacidad `manage`, bundles, `origin` en una tarjeta y `go.uninstallPlugin`.
+- **apiVersion 32, music queue / cola de música:** the `queue` capability with the optional `upNext({ current, queue })` export
+  and `kino.player.queue` (`list`, `add`, `remove`, `move`, `playAt`, `clear`; writes only from the person's press), plus the
+  `trackChanged` / `queueChanged` player events ([music](https://kinotvapp.github.io/kino-plugins/music/#queue)).
+  La capacidad `queue`, `upNext` y `kino.player.queue`; las escrituras solo desde una pulsación de la persona.
+- **apiVersion 33, `go.applyImageTheme`:** applies a cover's colours as the person's theme (the kit validates it and fakes the answer).
+  Aplica los colores de una portada como tema de la persona.
+- **apiVersion 34, the resolver role / el rol resolver:** a plugin whose `provides` opens the door `resolver` with `resolve`
+  is a resolver; `consumes: { x: { role: "resolver", calls: ["resolve"] } }` asks whichever one is installed, and a
+  `resolve()` answer may hand Kino `embed` (a server's page) instead of `url` ([protocol](https://kinotvapp.github.io/kino-plugins/protocol/)).
+  Un resolver abre la puerta `resolver`; `consumes` por `role` y `embed` en lugar de `url`.
+- **apiVersion 35:**
+  - a background `job` may use `job.plugins` (`call`, `callAll`, `providers`); `go.episode` opens one chapter of another
+    plugin's series / un `job` puede usar `kino.plugins` y `go.episode` abre un capítulo de otro plugin.
+  - `go.addShortcut` pins a launcher shortcut for the plugin ([screen-forms](https://kinotvapp.github.io/kino-plugins/screen-forms/#go-add-shortcut))
+    / fija un acceso directo del plugin.
+  - the `homeWidget` capability and the `widget()` export feed Kino's home-screen widget ([home-widget](https://kinotvapp.github.io/kino-plugins/home-widget/))
+    / el widget de la pantalla de inicio.
+  - `screen.insets` and `screen.caps` in the screen context, `scaffold.immersive` (Kino draws a floating Close),
+    `focusDetails` slots that follow the D-pad focus, `focusData.logo` and the `logo` focus slot
+    ([screen-immersive](https://kinotvapp.github.io/kino-plugins/screen-immersive/))
+    / `insets` y `caps` en el contexto, `scaffold.immersive`, `focusDetails`, `focusData.logo`.
+  - `go.search` with an empty `q` opens Kino's search narrowed to your plugin (`searchHere`)
+    / abre la búsqueda de Kino acotada a tu plugin.
+- **Additive, no new apiVersion / aditivo, sin apiVersion nuevo:** the manifest's `shareCatalog` (`false` opts out of the
+  anonymous catalog data Kino shares), `catalogLarge` (`kino.catalog` up to 1,000,000 items and 512 MiB, beside the `catalog`
+  capability), and `gunzip` now inflates up to 15 MB as the app does / `shareCatalog`, `catalogLarge` y `gunzip` hasta 15 MB.
+
 ## Tests
 
 ```
