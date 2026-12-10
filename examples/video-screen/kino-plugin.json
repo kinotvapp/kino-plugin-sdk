@@ -1,0 +1,13 @@
+{
+  "id": "video-screen",
+  "name": "Video en pantalla",
+  "version": "1.0.0",
+  "apiVersion": 36,
+  "entry": "plugin.js",
+  "description": "Ejemplo de pantalla con un reproductor incrustado (nodo video) y la lista de canales del propio plugin debajo. A screen with an embedded player (the video node) and the plugin's own channel list under it.",
+  "author": "kinotvapp",
+  "homepage": "https://kinotvapp.github.io/kino-plugins/",
+  "hosts": ["cdn.example"],
+  "capabilities": ["screen", "channels", "search", "resolve"],
+  "screen": { "label": "Video en pantalla", "labelEn": "Video on screen", "icon": "tv", "menuOpens": "screen" }
+}

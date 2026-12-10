@@ -708,6 +708,7 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
 - **apiVersion 36, the `video` screen node / el nodo `video`:** `{ type: "video", key, source?, aspect? }` shows a video inside a screen.
   `source` is absent (idle), `{ channel }` or `{ ref }`; `aspect` works as in `image`. One per screen, never in a pop-up or the player panel;
   below apiVersion 36 Kino drops it. El kit lo valida. Un nodo `video` por pantalla, con `source` vacío, `{ channel }` o `{ ref }`.
+  Runnable example / ejemplo ejecutable: [`examples/video-screen`](examples/video-screen) (docs: https://kinotvapp.github.io/kino-plugins/en/screen-components/#video, https://kinotvapp.github.io/kino-plugins/screen-components/#video).
 - **Kino 0.9.95, additive, no new apiVersion / aditivo, sin apiVersion nuevo:** `kino.crypto.xor(data, key, opts)` (data XOR the repeated key;
   data up to 5 MB), the `"sha256-ctr"` algorithm of `kino.crypto` (optional `counter`; `aad` throws), the `connectTo` option of `kino.fetch`
   (a public IPv4, https only; detect it with `kino.fetchConnectTo === true`; the kit accepts it but does not open the socket),
