@@ -716,6 +716,24 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   (60 s, 20 requests, 8 MB answers, 4 MB written), `gunzip` up to 15 MB, and `ass` / `ssa` as a stream subtitle `format` (url only).
   `kino.crypto.xor`, `sha256-ctr`, `connectTo`, `kino.catalog` en un `job`, límites mayores de `catalogLarge`, `gunzip` hasta 15 MB y subtítulos `ass` / `ssa`.
 
+## apiVersion 37 (Kino 0.9.96) / apiVersion 37 (Kino 0.9.96)
+
+- **`kino.theme.applyFromUrl({ url, name, colors?, fit?, dim? })` and `kino.theme.applyFromImage({ base64, mime?, name, colors?, fit?, dim? })`:**
+  the function form of `go.applyImageTheme`, behind Kino's own sheet; resolves `{ applied: true }` or `{ applied: false, error }`
+  (`cancelled`, `busy`, `timeout`, `not_allowed`, `refused`, `failed`). Only from a `screenEvent` after a press or a settings `action`;
+  120 s to answer, `base64` at most 1,400,000 bytes decoded, a bad request throws a `TypeError`, never in a job. `run.mjs` prints what
+  Kino would fetch or decode ([screen-forms](https://kinotvapp.github.io/kino-plugins/screen-forms/#kino-theme)).
+  La forma de función de `go.applyImageTheme`, detrás de la hoja de Kino; solo desde una pulsación de la persona.
+- **`startAtMs` (live only / solo en vivo):** a live channel whose stream is a finite VOD may answer `resolve` with `startAtMs`
+  (1 to 86,400,000 ms) to start there instead of the live edge ([live-channels](https://kinotvapp.github.io/kino-plugins/live-channels/#start-at-ms)).
+  Un canal en vivo que es un VOD finito empieza en esa posición.
+- **Kino 0.9.96, additive, no new apiVersion / aditivo, sin apiVersion nuevo:** a synced lyrics line may carry `endMs` and `words`
+  (`{ ms, endMs?, text }`, at most 120 per line, their texts spell the line) for a word-by-word fill
+  ([lyrics](https://kinotvapp.github.io/kino-plugins/contract/#lyrics-words)); with an approved `"fetchHosts": "any"` the visual
+  browser may go to any public https host and `collect` reads from every host the window was on
+  ([visual-browser](https://kinotvapp.github.io/kino-plugins/visual-browser/#rules)).
+  Letras con tiempo por palabra, y la ventana visible con `"fetchHosts": "any"` aprobado llega a cualquier host público.
+
 ## Tests
 
 ```
