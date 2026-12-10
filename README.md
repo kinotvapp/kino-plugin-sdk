@@ -669,7 +669,7 @@ The guide: <https://kinotvapp.github.io/kino-plugins/en/identity/>, <https://kin
   ofreces. Un Kino anterior no envía ninguno de los dos. En la fixture de nuvio del kit pon `removed: true` en una entrada de
   `available`, o en el repositorio para todos.
 
-## apiVersion 31 to 35 (Kino 0.9.93 and 0.9.94) / apiVersion 31 a 35 (Kino 0.9.93 y 0.9.94)
+## apiVersion 31 to 36 (Kino 0.9.93 to 0.9.95) / apiVersion 31 a 36 (Kino 0.9.93 a 0.9.95)
 
 The kit follows these; each item links to the docs site, <https://kinotvapp.github.io/kino-plugins/>.
 El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotvapp.github.io/kino-plugins/>.
@@ -705,6 +705,15 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
 - **Additive, no new apiVersion / aditivo, sin apiVersion nuevo:** the manifest's `shareCatalog` (`false` opts out of the
   anonymous catalog data Kino shares), `catalogLarge` (`kino.catalog` up to 1,000,000 items and 512 MiB, beside the `catalog`
   capability), and `gunzip` now inflates up to 15 MB as the app does / `shareCatalog`, `catalogLarge` y `gunzip` hasta 15 MB.
+- **apiVersion 36, the `video` screen node / el nodo `video`:** `{ type: "video", key, source?, aspect? }` shows a video inside a screen.
+  `source` is absent (idle), `{ channel }` or `{ ref }`; `aspect` works as in `image`. One per screen, never in a pop-up or the player panel;
+  below apiVersion 36 Kino drops it. El kit lo valida. Un nodo `video` por pantalla, con `source` vacío, `{ channel }` o `{ ref }`.
+- **Kino 0.9.95, additive, no new apiVersion / aditivo, sin apiVersion nuevo:** `kino.crypto.xor(data, key, opts)` (data XOR the repeated key;
+  data up to 5 MB), the `"sha256-ctr"` algorithm of `kino.crypto` (optional `counter`; `aad` throws), the `connectTo` option of `kino.fetch`
+  (a public IPv4, https only; detect it with `kino.fetchConnectTo === true`; the kit accepts it but does not open the socket),
+  `kino.catalog` inside a background job (needs the `catalog` capability), bigger job limits for `catalogLarge` plugins
+  (60 s, 20 requests, 8 MB answers, 4 MB written), `gunzip` up to 15 MB, and `ass` / `ssa` as a stream subtitle `format` (url only).
+  `kino.crypto.xor`, `sha256-ctr`, `connectTo`, `kino.catalog` en un `job`, límites mayores de `catalogLarge`, `gunzip` hasta 15 MB y subtítulos `ass` / `ssa`.
 
 ## Tests
 
