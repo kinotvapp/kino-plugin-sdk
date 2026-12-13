@@ -734,6 +734,13 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   ([visual-browser](https://kinotvapp.github.io/kino-plugins/visual-browser/#rules)).
   Letras con tiempo por palabra, y la ventana visible con `"fetchHosts": "any"` aprobado llega a cualquier host público.
 
+## apiVersion 38 (Kino 0.9.97, not yet published) / apiVersion 38 (Kino 0.9.97, todavía no publicada)
+
+- **Player slot surfaces:** the manifest's `slot.surfaces` (`tv`, `phone`, `music`; none = the TV only) says where the slot elements show; the slot
+  context carries `surface`; and a press answer may carry `play` (`{ ref, kind, id, title, positionMs? }`, movie, music or podcast) to start a title.
+  `validate.mjs` warns about a bad `surfaces`. Runnable example / ejemplo ejecutable: [`examples/player-clock`](examples/player-clock).
+  Superficies del slot del reproductor, `surface` en el contexto y `play` en la respuesta a un toque.
+
 ## Tests
 
 ```
