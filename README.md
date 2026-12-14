@@ -734,7 +734,14 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   ([visual-browser](https://kinotvapp.github.io/kino-plugins/visual-browser/#rules)).
   Letras con tiempo por palabra, y la ventana visible con `"fetchHosts": "any"` aprobado llega a cualquier host público.
 
-## apiVersion 38 (Kino 0.9.97, not yet published) / apiVersion 38 (Kino 0.9.97, todavía no publicada)
+## apiVersion 39 (Kino 0.9.99): codec plugins / plugins de códec
+
+- **`codec` capability:** a plugin with no logic whose manifest `codec` block names a companion codec app and the MIME types it decodes
+  ([codec](https://kinotvapp.github.io/kino-plugins/codec/)). Public packs: [kino-codec-audio](https://github.com/kinotvapp/kino-codec-audio),
+  [kino-codec-video](https://github.com/kinotvapp/kino-codec-video). Runnable example / ejemplo ejecutable: [`examples/codec-alac`](examples/codec-alac).
+  Plugins de códec: la app de códec y los tipos MIME que decodifica.
+
+## apiVersion 38 (Kino 0.9.99) / apiVersion 38 (Kino 0.9.99)
 
 - **Player slot surfaces:** the manifest's `slot.surfaces` (`tv`, `phone`, `music`; none = the TV only) says where the slot elements show; the slot
   context carries `surface`; and a press answer may carry `play` (`{ ref, kind, id, title, positionMs? }`, movie, music or podcast) to start a title.
