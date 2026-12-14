@@ -5,6 +5,6 @@ codec app (`package`) and the MIME types it decodes (`audio/alac`). Kino still r
 
 - Docs: <https://kinotvapp.github.io/kino-plugins/codec/>
 - Public codec packs: [kino-codec-audio](https://github.com/kinotvapp/kino-codec-audio), [kino-codec-video](https://github.com/kinotvapp/kino-codec-video)
-- Protocol: <https://github.com/kinotvapp/kino-codec-audio/blob/main/contract/PROTOCOL.md>
+- Protocol: <https://github.com/kinotvapp/kino-codec-video/blob/main/contract/PROTOCOL.md>
 
 Check it: `node sdk/validate.mjs examples/codec-alac`

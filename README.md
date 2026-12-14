@@ -747,6 +747,12 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   context carries `surface`; and a press answer may carry `play` (`{ ref, kind, id, title, positionMs? }`, movie, music or podcast) to start a title.
   `validate.mjs` warns about a bad `surfaces`. Runnable example / ejemplo ejecutable: [`examples/player-clock`](examples/player-clock).
   Superficies del slot del reproductor, `surface` en el contexto y `play` en la respuesta a un toque.
+- **Kino 0.9.99, additive / aditivo:** a screen answer may carry `stream` (an SSE reader under the `kino.fetch` rules, `stream.door`); the root
+  `lifecycle` (ready, show, hide, close; `lifecycleCloseBudgetMs`); TextField and TextArea `borderRadius`, `border` and `background`;
+  `kino.ai` with `messages`, `tools`, `toolCalls` and new limits, also after a press and through the door; `bundles` from any author, also on
+  updates, and `bundleVersions`; the vault is validated at install and keeps a 24 h copy for doors and jobs; ASS/SSA subtitles by `url` keep their
+  typesetting. `stream`, `lifecycle` y las herramientas de `kino.ai` llegan con Kino 0.9.99.
+- **Kino 0.9.97, additive / aditivo:** `kino.catalog.importFile` / `importStatus`, and a screen timer's `steady: true` (`caps` has `"steadyTimers"`).
 
 ## Tests
 

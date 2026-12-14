@@ -5,7 +5,7 @@
   "apiVersion": 39,
   "entry": "plugin.js",
   "hosts": ["kinotvapp.github.io"],
-  "description": "Ejemplo de plugin de códec: declara la app pública Kino Audio Codecs (com.kinotvapp.codec.audio, ALAC con FFmpeg) de https://github.com/kinotvapp/kino-codec-audio (protocolo: https://github.com/kinotvapp/kino-codec-audio/blob/main/contract/PROTOCOL.md)",
+  "description": "Ejemplo de plugin de códec: declara la app pública Kino Audio Codecs (com.kinotvapp.codec.audio, ALAC con FFmpeg) de https://github.com/kinotvapp/kino-codec-audio (protocolo: https://github.com/kinotvapp/kino-codec-video/blob/main/contract/PROTOCOL.md)",
   "author": "kinotvapp",
   "homepage": "https://kinotvapp.github.io/kino-plugins/",
   "capabilities": [
