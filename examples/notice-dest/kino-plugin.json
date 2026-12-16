@@ -1,0 +1,13 @@
+{
+  "id": "example.notice-dest",
+  "name": "Notice destination example",
+  "version": "1.0.0",
+  "apiVersion": 36,
+  "entry": "plugin.js",
+  "description": "Ejemplo: la pantalla recibe el toque de un aviso push y lleva a la persona al lugar correcto. Example: the screen catches a tap on a push notice and routes to the right place.",
+  "author": "kinotvapp",
+  "homepage": "https://kinotvapp.github.io/kino-plugins/",
+  "hosts": [],
+  "capabilities": ["screen"],
+  "screen": { "label": "Aviso con destino", "labelEn": "Notice destination", "icon": "tv", "menuOpens": "screen" }
+}

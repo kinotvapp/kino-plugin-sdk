@@ -754,6 +754,16 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   typesetting. `stream`, `lifecycle` y las herramientas de `kino.ai` llegan con Kino 0.9.99.
 - **Kino 0.9.97, additive / aditivo:** `kino.catalog.importFile` / `importStatus`, and a screen timer's `steady: true` (`caps` has `"steadyTimers"`).
 
+## Kino 1.0.0: push notices from your plugin / avisos push de tu plugin
+
+- **No new apiVersion / sin apiVersion nuevo:** you can send push notices to everyone who has your plugin installed, from the
+  Kino secrets panel (https://secrets.kinoverse.app/admin) or from your server/CI with a `kpn_` key. A tap opens your plugin's
+  screen with `route.args.dest` (in `screen({ route })` and the `open` event); "home" sends no args. / Puedes enviar avisos
+  push a quien tiene tu plugin instalado, desde el panel de secretos o desde tu servidor/CI con una llave `kpn_`. Al tocarlo,
+  Kino abre la pantalla de tu plugin con `route.args.dest`.
+  Runnable example / ejemplo ejecutable: [`examples/notice-dest`](examples/notice-dest) (docs:
+  https://kinotvapp.github.io/kino-plugins/en/push-notices/, https://kinotvapp.github.io/kino-plugins/push-notices/).
+
 ## Tests
 
 ```
