@@ -764,6 +764,12 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   Runnable example / ejemplo ejecutable: [`examples/notice-dest`](examples/notice-dest) (docs:
   https://kinotvapp.github.io/kino-plugins/en/push-notices/, https://kinotvapp.github.io/kino-plugins/push-notices/).
 
+## Games (apiVersion 41, Kino 1.0.1+) / Juegos (apiVersion 41, Kino 1.0.1+)
+
+A plugin can run a local HTML/canvas game as its screen (`screen.web`, offline). The game kit lives in `sdk/game/`; start one with `node sdk/init.mjs <folder> --kind game` (add `--with rigid` for the rigid-body physics module). It needs a Kino release that supports apiVersion 41.
+
+Un plugin puede correr un juego local HTML/canvas como su pantalla (`screen.web`, sin internet). El kit de juegos está en `sdk/game/`; crea uno con `node sdk/init.mjs <carpeta> --kind game` (añade `--with rigid` para el módulo de cuerpos rígidos). Necesita una versión de Kino con apiVersion 41.
+
 ## Tests
 
 ```

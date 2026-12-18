@@ -139,6 +139,10 @@ export function sealTyped(value, binding, name, encoding, publicKeyHex = process
 // over the UTF-8 bytes of "kino-signed-entry:v1\n" + binding + "\n" + id + "\n" + version + "\n" +
 // sha256 hex of the entry file's bytes -- so it covers that exact script and cannot be replayed onto
 // another repository, plugin id or version.
+//
+// A plugin with a "screen.web" page signs "kino-signed-entry:v2" instead: the same message plus "\n" +
+// filesDigest(files), the sha256 hex of the UTF-8 text made of the declared web files sorted by path,
+// each as "path\nbytes\nsha256\n". Kino accepts only v2 for such a plugin and only v1 for the rest.
 
 const SIG = contract.manifest.signature;
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
@@ -160,28 +164,56 @@ export function generateAuthorKey() {
   return { pem: privateKey.export({ format: "pem", type: "pkcs8" }), raw: rawAuthorKey(privateKey) };
 }
 
-/** The exact bytes an author signs for [script] (a Buffer) as plugin [id] version [version] from [binding]. */
-export function signedMessage(script, binding, id, version) {
-  const digest = createHash("sha256").update(script).digest("hex");
-  return Buffer.from(`${SIG.domain}\n${normalizeBinding(binding)}\n${id}\n${version}\n${digest}`, "utf8");
+/**
+ * The `screen.web` files this manifest has once Kino has read it: the screen counts only at apiVersion >= signature.webApiVersion,
+ * its own or the key of the newest `enhancements` block it merges (a block's `screen` replaces the whole screen). null when none.
+ * shortcut: a block Kino would drop as invalid still counts here, because the kit has no screen.web validator yet.
+ */
+export function webFilesOf(manifest) {
+  let level = manifest?.apiVersion || 0;
+  let screen = manifest?.screen;
+  const blocks = manifest?.enhancements;
+  if (blocks && typeof blocks === "object" && !Array.isArray(blocks)) {
+    const keys = Object.keys(blocks).filter((k) => /^[1-9][0-9]{0,3}$/.test(k)).map(Number).sort((a, b) => a - b);
+    for (const k of keys) {
+      if (k <= (manifest.apiVersion || 0) || k > contract.maxApiVersion) continue;
+      level = k;
+      if (blocks[k] && typeof blocks[k] === "object" && "screen" in blocks[k]) screen = blocks[k].screen;
+    }
+  }
+  const files = level >= SIG.webApiVersion ? screen?.web?.files : null;
+  return Array.isArray(files) ? files : null;
 }
 
-/** The manifest's `signature` object for [script], signed with [authorPrivateKeyPem]. */
-export function signEntry(script, binding, id, version, authorPrivateKeyPem) {
+/** The sha256 hex over the declared `screen.web` [files] (`{ path, bytes, sha256 }`), sorted by path; a leading `./` is dropped as the app does. */
+export function filesDigest(files) {
+  const text = files.map((f) => ({ ...f, path: f.path.replace(/^\.\//, "") })).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).map((f) => `${f.path}\n${f.bytes}\n${f.sha256}\n`).join("");
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/** The exact bytes an author signs for [script] (a Buffer) as plugin [id] version [version] from [binding]; [files] (screen.web) selects v2. */
+export function signedMessage(script, binding, id, version, files = null) {
+  const digest = createHash("sha256").update(script).digest("hex");
+  const head = `${files ? SIG.domainV2 : SIG.domain}\n${normalizeBinding(binding)}\n${id}\n${version}\n${digest}`;
+  return Buffer.from(files ? `${head}\n${filesDigest(files)}` : head, "utf8");
+}
+
+/** The manifest's `signature` object for [script], signed with [authorPrivateKeyPem]; v2 when [manifest] has `screen.web`. */
+export function signEntry(script, binding, id, version, authorPrivateKeyPem, manifest = null) {
   if (!new RegExp(contract.manifest.idPattern).test(String(id))) throw new Error(`invalid plugin id: "${String(id).slice(0, 40)}"`);
   const author = createPrivateKey(authorPrivateKeyPem);
   if (author.asymmetricKeyType !== "ed25519") throw new Error("the author key must be an Ed25519 private key (node sdk/seal.mjs --keygen)");
   return {
     authorKey: rawAuthorKey(author).toString("hex"),
-    value: cryptoSign(null, signedMessage(Buffer.from(script), binding, id, version), author).toString("hex"),
+    value: cryptoSign(null, signedMessage(Buffer.from(script), binding, id, version, webFilesOf(manifest)), author).toString("hex"),
   };
 }
 
 /** True when [signature] (the manifest's object) signs [script] as [id] [version] from [binding]. */
-export function verifyEntry(signature, script, binding, id, version) {
+export function verifyEntry(signature, script, binding, id, version, manifest = null) {
   try {
     const pub = createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(signature.authorKey, "hex")]), format: "der", type: "spki" });
-    return cryptoVerify(null, signedMessage(Buffer.from(script), binding, id, version), pub, Buffer.from(signature.value, "hex"));
+    return cryptoVerify(null, signedMessage(Buffer.from(script), binding, id, version, webFilesOf(manifest)), pub, Buffer.from(signature.value, "hex"));
   } catch {
     return false;
   }
@@ -345,11 +377,11 @@ function mainSign(opt) {
     const keyFile = expandHome(opt("--key")) || "kino-author-key.pem";
     if (!existsSync(keyFile)) throw new Error(`no author key at ${keyFile}: create one once with node sdk/seal.mjs --keygen --key ${keyFile}`);
     const entryFile = join(dirname(manifestFile), m.entry);
-    const signature = signEntry(readFileSync(entryFile), repo, m.id, m.version, readFileSync(keyFile, "utf8"));
+    const signature = signEntry(readFileSync(entryFile), repo, m.id, m.version, readFileSync(keyFile, "utf8"), m);
     m.signature = signature;
     writeFileSync(manifestFile, JSON.stringify(m, null, 2) + "\n");
     console.error(`signed ${entryFile} as ${m.id} ${m.version} for ${normalizeBinding(repo)} with key ${fingerprint(Buffer.from(signature.authorKey, "hex"))}; the signature is in ${manifestFile}`);
-    console.error(`sign again after any change to ${m.entry} or the version; requires Kino ${SIG.fromApp} or newer`);
+    console.error(`sign again after any change to ${m.entry}${webFilesOf(m) ? ", to any web file (path, size or hash)" : ""} or the version; requires Kino ${SIG.fromApp} or newer`);
     return 0;
   } catch (e) {
     console.error(e.message);

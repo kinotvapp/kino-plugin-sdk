@@ -15,6 +15,7 @@
 // Exit code 0 = Kino would accept it; 1 = it wouldn't (the reasons are on stderr).
 import { sharedSecretWords } from "./shared.mjs";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -124,6 +125,36 @@ export function consentLines(m, { authorFingerprint = null } = {}) {
   }
   // fetchHosts "any" at apiVersion 9 (Kino 0.9.55): PluginConsent.FETCH_HOSTS_LINE, in red.
   if (fetchAnyHost(m)) line(contract.manifest.fetchHosts.consentLine, true);
+  return out;
+}
+
+/** apiVersion 41, `screen.web`: the app's WebScreenParser rules, plus every declared file read from disk (size and sha256 must match). */
+export function webFilesProblems(dir, web) {
+  const W = contract.manifest.screen.web, out = [];
+  const files = Array.isArray(web.files) ? web.files : null;
+  if (!files || files.length === 0) return ['screen.web.files is empty: run "npm run build" (node sdk/game/build-files.mjs .) to list game/ with sizes and hashes'];
+  if (files.length > W.maxFiles) out.push(`screen.web.files: ${files.length} files is over the ${W.maxFiles} Kino accepts`);
+  if (!W.orientations.includes(web.orientation ?? "any")) out.push(`screen.web.orientation "${web.orientation}" must be one of ${W.orientations.join(", ")}`);
+  const seen = new Set();
+  let total = 0;
+  for (const f of files) {
+    const p = f?.path;
+    if (typeof p !== "string" || p.startsWith("/") || p.includes("\\") || !p.split("/").every((s) => /^[A-Za-z0-9._-]+$/.test(s) && s !== "." && s !== "..")) { out.push(`screen.web.files: "${String(p).slice(0, 60)}" is not a relative path of letters, digits, "." "_" and "-"`); continue; }
+    if (seen.has(p.toLowerCase())) out.push(`${p}: listed twice (names are compared ignoring case)`);
+    seen.add(p.toLowerCase());
+    if (!W.extensions.includes(p.slice(p.lastIndexOf(".") + 1).toLowerCase())) out.push(`${p}: this extension is not allowed (${W.extensions.join(", ")})`);
+    if (!Number.isInteger(f.bytes) || f.bytes <= 0 || f.bytes > W.maxFileBytes) out.push(`${p}: bytes must be 1 to ${W.maxFileBytes}`);
+    if (typeof f.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(f.sha256)) out.push(`${p}: sha256 must be 64 lowercase hex characters`);
+    total += Number.isInteger(f.bytes) ? f.bytes : 0;
+    const file = join(dir, p);
+    if (!existsSync(file)) out.push(`${p}: not found on disk (declared in screen.web.files)`);
+    else {
+      const b = readFileSync(file);
+      if (b.length !== f.bytes || createHash("sha256").update(b).digest("hex") !== f.sha256) out.push(`${p}: size or sha256 differs from screen.web.files: run "npm run build" again (and sign again)`);
+    }
+  }
+  if (total > W.maxTotalBytes) out.push(`screen.web.files: ${total} bytes in total is over the ${W.maxTotalBytes} Kino accepts`);
+  if (typeof web.entry !== "string" || !seen.has(web.entry.toLowerCase())) out.push(`screen.web.entry "${web.entry}" is not among screen.web.files`);
   return out;
 }
 
@@ -613,7 +644,7 @@ export async function validate(dirArg, { run = null, args = [], config = {}, rep
     try { binding = repo ? normalizeBinding(repo) : bindingFromGit(dir); } catch (e) { problems.push(e.message); }
     if (!binding) {
       notes.push("No sé desde qué repositorio se instalará (usa --repo owner/repo[/carpeta]): la firma no se comprobó aquí; Kino la comprueba al instalar.");
-    } else if (!verifyEntry(m.signature, readFileSync(entry), binding, m.id, m.version)) {
+    } else if (!verifyEntry(m.signature, readFileSync(entry), binding, m.id, m.version, m)) {
       problems.push(`signature: ${sg.badSignatureMessage} (for ${binding}). Sign again: node sdk/seal.mjs --sign --repo ${binding}`);
     }
   }
@@ -747,6 +778,7 @@ export async function validate(dirArg, { run = null, args = [], config = {}, rep
     }
     // The screen's own timers: Kino drops a bad one (never refuses the plugin) and says so in the plugin's log.
     if (m.screen.every !== undefined) for (const line of checkScreenTimers(m.screen.every).dropped) notes.push(`screen.every: Kino logs ${line}`);
+    if (m.screen.web) problems.push(...webFilesProblems(dir, m.screen.web));
   }
   if (m.settingsLayout !== undefined && m.apiVersion >= contract.manifest.settingsLayout.apiVersion) {
     // Kino ignores an unknown or repeated setting and still shows the form; here it is a mistake in the manifest, so it fails.
