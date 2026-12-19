@@ -115,7 +115,7 @@ export const PROPS = {
     [S.textTime.formatField, codes(S.textTime.formats, " \\| "), code(S.textTime.formats[0]), `\`relative\` («hace 2 min», rewritten every ${S.textTime.refreshMs / 60000} minute while shown, no call to you), \`clock\` («18:42», the device's 12/24 h) or \`countdown\` («0:42» left, every second, «0:00» once reached)`],
   ],
   image: [
-    ["url", "URL", "required without `fallback`", `a public https host (no declaration needed), http on a public host where \`kino.screen.httpImages\` ([http pictures](#http-pictures)), or \`data:image/png|jpeg|webp|gif;base64,…\` of at most ${n(S.dataImage.maxChars)} characters (a picture you hold yourself, such as a book's cover; an older Kino draws the fallback); with a \`fallback\`, no \`url\` draws the fallback (an empty or refused one too, logged). Since Kino 0.9.100 (with \`imageSource\`) it also accepts a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13): the same rules as a classic row, the node's \`headers\` do not apply to it, and an older Kino drops the whole node (not just the picture) unless it has a \`fallback\`, so give it a \`fallback\`, or check \`kino.appVersion\` (0.9.100 or later) before sending references.`],
+    ["url", "URL", "required without `fallback`", `a public https host (no declaration needed), http on a public host where \`kino.screen.httpImages\` ([http pictures](#http-pictures)), or \`data:image/png|jpeg|webp|gif;base64,…\` of at most ${n(S.dataImage.maxChars)} characters (a picture you hold yourself, such as a book's cover; an older Kino draws the fallback); with a \`fallback\`, no \`url\` draws the fallback (an empty or refused one too, logged). Since Kino 1.0.0 (with \`imageSource\`) it also accepts a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13): the same rules as a classic row, the node's \`headers\` do not apply to it, and an older Kino drops the whole node (not just the picture) unless it has a \`fallback\`, so give it a \`fallback\`, or check \`kino.appVersion\` (1.0.0 or later) before sending references.`],
     ["alt", "string", "none", "what a screen reader says (`altEn` the English one)"],
     ["aspect", "`16:9` \\| `2:3` \\| `1:1` \\| `banner` \\| `w:h`", "the picture's own", "the box's shape; `w:h` is any width over height from 0.2 to 5, like `1.4:1` or `900:1300`"],
     ["fit", "`cover` \\| `contain` \\| `width`", "`cover`", "how the picture sits in its box: `cover` fills and crops, `contain` shows all of it, `width` takes the width and the picture's own height (the `aspect`, or 2:3, holds its place until it loads)"],
@@ -202,20 +202,20 @@ export const PROPS = {
     ["icon", "a Kino icon name", "Kino's", ""],
   ],
   titleCard: [
-    ["item", "`KinoItem`", "required", "the shape a `home` row returns (`id`, `ref`, `title`, `kind`, `poster`...); a series needs your `episodes` capability; `poster` and `backdrop` https, or http on a public host where `kino.screen.httpImages` ([http pictures](#http-pictures)); since Kino 0.9.100 each also accepts a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (`imageSource`)"],
+    ["item", "`KinoItem`", "required", "the shape a `home` row returns (`id`, `ref`, `title`, `kind`, `poster`...); a series needs your `episodes` capability; `poster` and `backdrop` https, or http on a public host where `kino.screen.httpImages` ([http pictures](#http-pictures)); since Kino 1.0.0 each also accepts a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (`imageSource`)"],
     SIZE,
     ["headers", "`{ Referer?, User-Agent? }`", "none", "additive, no new apiVersion (Kino 0.9.83): the request headers every https picture of the node is asked with (each item's poster and backdrop, the hero's image and logo; never an http one), the same rules as an `Image`'s [headers](#image-headers)"],
   ],
   titleRail: [
     ["title", "string", "required", "the row's heading (`titleEn`)"],
-    ["items", "`KinoItem[]`", "required", `1 to ${L.maxListItems} (${L.maxFlatTitles} when drawn all at once); each item's \`poster\` and \`backdrop\` also accept a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (Kino 0.9.100, \`imageSource\`)`],
+    ["items", "`KinoItem[]`", "required", `1 to ${L.maxListItems} (${L.maxFlatTitles} when drawn all at once); each item's \`poster\` and \`backdrop\` also accept a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (Kino 1.0.0, \`imageSource\`)`],
     ["ref", "string", "none", `with it, the row's «Ver más» opens your \`browse\` (at most ${n(L.maxRefChars)} characters)`],
     SIZE,
     ["headers", "`{ Referer?, User-Agent? }`", "none", "additive, no new apiVersion (Kino 0.9.83): the request headers every https picture of the node is asked with (each item's poster and backdrop, the hero's image and logo; never an http one), the same rules as an `Image`'s [headers](#image-headers)"],
     ...paging(),
   ],
   titleGrid: [
-    ["items", "`KinoItem[]`", "required", `1 to ${L.maxListItems} (${L.maxFlatTitles} when drawn all at once); each item's \`poster\` and \`backdrop\` also accept a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (Kino 0.9.100, \`imageSource\`)`],
+    ["items", "`KinoItem[]`", "required", `1 to ${L.maxListItems} (${L.maxFlatTitles} when drawn all at once); each item's \`poster\` and \`backdrop\` also accept a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (Kino 1.0.0, \`imageSource\`)`],
     ["columns", `1 to ${L.maxGridColumns}`, "`3`", ""],
     ["headers", "`{ Referer?, User-Agent? }`", "none", "additive, no new apiVersion (Kino 0.9.83): the request headers every https picture of the node is asked with (each item's poster and backdrop, the hero's image and logo; never an http one), the same rules as an `Image`'s [headers](#image-headers)"],
     ...paging(),
@@ -223,8 +223,8 @@ export const PROPS = {
   heroCard: [
     ["title", "string", "required", "`titleEn` the English one"],
     ["text", "string", "none", "`textEn`"],
-    ["image", "URL", "none", "a public https picture, or http on a public host where `kino.screen.httpImages` ([http pictures](#http-pictures)); since Kino 0.9.100 also a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (`imageSource`)"],
-    ["logo", "URL", "none", "additive, no new apiVersion: a title's logo (a public picture, as `image`) drawn where the title's text is, when it loads; the text still names it for a screen reader and shows when the logo cannot. Since Kino 0.9.100 (with `imageSource`) it also accepts a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13)."],
+    ["image", "URL", "none", "a public https picture, or http on a public host where `kino.screen.httpImages` ([http pictures](#http-pictures)); since Kino 1.0.0 also a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13) (`imageSource`)"],
+    ["logo", "URL", "none", "additive, no new apiVersion: a title's logo (a public picture, as `image`) drawn where the title's text is, when it loads; the text still names it for a screen reader and shows when the logo cannot. Since Kino 1.0.0 (with `imageSource`) it also accepts a [plugin image reference](README.md#images-from-the-plugin-imagesource-apiversion-13)."],
     ["headers", "`{ Referer?, User-Agent? }`", "none", "additive, no new apiVersion (Kino 0.9.83): the request headers every https picture of the node is asked with (each item's poster and backdrop, the hero's image and logo; never an http one), the same rules as an `Image`'s [headers](#image-headers)"],
     ["buttons", "button nodes", "none", `at most ${L.maxHeroButtons}`],
     ["h", "a size of the scale", "Kino's (240 dp, 320 on a TV)", "additive, no new apiVersion: the banner's height; a per-size map works (`{ compact: 200, expanded: 240 }`)"],

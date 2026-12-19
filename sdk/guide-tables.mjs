@@ -29,7 +29,7 @@ const WIDGET_TEXT = {
   col: "its children in a column", row: "its children in a row; `wrap: true` is the twelve-column layout", box: "its children stacked on each other",
   card: "Kino's card around its children", spacer: "empty space (`SizedBox` its `width`/`height`, `Spacer` its `flex` share)", divider: "a thin rule",
   scroll: "its children, scrolling", grid: "its children in `columns`", text: "plain text (`text`, `textEn`)",
-  image: "a picture on a public host: https, or http where `kino.screen.httpImages` is true, or from Kino 0.9.100 a plugin image reference with `imageSource` (`url`, `alt`, `fallback`)", icon: "one of Kino's icons (`name`)", badge: "a small label (`text`)",
+  image: "a picture on a public host: https, or http where `kino.screen.httpImages` is true, or from Kino 1.0.0 a plugin image reference with `imageSource` (`url`, `alt`, `fallback`)", icon: "one of Kino's icons (`name`)", badge: "a small label (`text`)",
   progress: "a progress bar (`value`, `labelText`)", loading: "Kino's spinner (`text`)",
   list: "a lazy list of `items` (nodes), `empty` when there are none, load more", button: "a button (`labelText`, `icon`, `onPressed`, `confirm`, `submit`)",
   textInput: "a text field (`kind`, `maxLength`, `value`, `onSubmitted`; a `trailingIcon` inside it with `trailingLabel` and `onTrailingTap`; `obscureText` masks it)", textArea: "a text field of several lines (`multiline: true` or `maxLines` above 1)",

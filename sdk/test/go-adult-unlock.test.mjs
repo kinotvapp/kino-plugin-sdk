@@ -1,4 +1,4 @@
-// go.adultUnlock (Kino 0.9.100, additive) and the ctx field adultsUnlocked: Kino's own 18+ code prompt. Mirrors
+// go.adultUnlock (Kino 1.0.0, additive) and the ctx field adultsUnlocked: Kino's own 18+ code prompt. Mirrors
 // ScreenGoAdultUnlockParseTest and ScreenGoAdultUnlockTest in the app.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -12,7 +12,7 @@ const goOf = (go, apiVersion) => {
   return { go: r.answer?.go, dropped: r.dropped };
 };
 
-test("contract: adultUnlock closes the go shapes, ships in Kino 0.9.100 and carries no apiVersion of its own", () => {
+test("contract: adultUnlock closes the go shapes, ships in Kino 1.0.0 and carries no apiVersion of its own", () => {
   const shapes = contract.manifest.screen.goShapes;
   assert.equal(shapes[shapes.length - 1], "adultUnlock");
   const A = contract.manifest.screen.goAdultUnlock;
@@ -20,7 +20,7 @@ test("contract: adultUnlock closes the go shapes, ships in Kino 0.9.100 and carr
   assert.deepEqual(A.fromTriggers, ["press", "submit"]);
   assert.equal("apiVersion" in A, false);
   assert.ok(contract.manifest.screen.context.capsValues.includes("adultUnlock"));
-  assert.equal(contract.additiveFromApp["screen.adultUnlock"], "0.9.100");
+  assert.equal(contract.additiveFromApp["screen.adultUnlock"], "1.0.0");
 });
 
 test("an answer's go.adultUnlock is kept only as true, at any apiVersion (additive)", () => {

@@ -3948,7 +3948,7 @@ export function checkScreenForm(tree, formKey) {
 /**
  * What the kit hands `screen(context)`: `{ state, route, device, size, lang }`, the shapes the app's PluginScreenSession
  * sends: `route` is `{ name, params }` (`"main"` at the root), `size` is `{ widthClass, heightClass, orientation }`, `lang`
- * is `"es"` or `"en"`, `activeTheme` the id of this plugin's theme active now, else null, `installed` (Kino 0.9.81) `{ "<repo in the manifest's recommends>": true | false }`, `{}` here (run.mjs fills it from the manifest), `insets` (apiVersion 35) `{ top, bottom, left, right }` in dp, all 0 here, `caps` (apiVersion 35) what this Kino draws, `[]` here, `adultsUnlocked` (Kino 0.9.100) whether Kino's own 18+ lock is open, `false` here. [over] is merged over it key by key. State is Kino's: `inputs` holds the value of every input on
+ * is `"es"` or `"en"`, `activeTheme` the id of this plugin's theme active now, else null, `installed` (Kino 0.9.81) `{ "<repo in the manifest's recommends>": true | false }`, `{}` here (run.mjs fills it from the manifest), `insets` (apiVersion 35) `{ top, bottom, left, right }` in dp, all 0 here, `caps` (apiVersion 35) what this Kino draws, `[]` here, `adultsUnlocked` (Kino 1.0.0) whether Kino's own 18+ lock is open, `false` here. [over] is merged over it key by key. State is Kino's: `inputs` holds the value of every input on
  * screen (what the person or the plugin set, else the value the tree shows: the app fills those in per call and never
  * stores them; the kit has no tree yet, so pass them with --state) and `ui` the local operations' results.
  */
