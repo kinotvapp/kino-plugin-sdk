@@ -800,7 +800,8 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
 `sdk/mcp/` is a zero-dependency MCP server (stdio, Node 18+) that lets your AI assistant write plugins with this kit: 9 tools
 (`kino_docs_search`, `kino_docs_read`, `kino_contract`, `kino_examples`, `kino_create_plugin`, `kino_validate`, `kino_run`, `kino_sign`,
 `kino_push`: installs the plugin on your phone or TV in developer mode; `--watch` stays in your terminal: `node sdk/dev.mjs push --watch`),
-3 resources (`kino://contract.json`, `kino://kino.d.ts`, `kino://AGENTS.md`) and 3 prompts (`new-plugin`, `debug-plugin`, `upgrade-api-version`).
+3 resources (`kino://contract.json`, `kino://kino.d.ts`, `kino://AGENTS.md`) and 4 prompts (`new-plugin`, `debug-plugin`, `upgrade-api-version`, and `new-game` for **Kino Games**: a game from idea to your TV;
+`kino_create_plugin` takes `kind: "game"`, and `kino_contract { topic: "games" }` returns the `screen.web` limits).
 The npm package form is not published yet: start it from a clone. Replace `/path/to` with the path of your clone.
 `sdk/mcp/` es un servidor MCP sin dependencias (stdio, Node 18+) para que tu asistente de IA escriba plugins con este kit. Todavía no está
 publicado en npm: arráncalo desde un clon y cambia `/path/to` por la ruta de tu clon.
