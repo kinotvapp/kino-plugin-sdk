@@ -132,6 +132,44 @@ test("input().joystick() merges arrow keys and the virtual stick; pointer is the
   assert.ok(j);
 });
 
+test("input() drops Kino's tap and swipe from a finger a touch control claimed: while it is down and 400 ms after its up", () => {
+  mkKino();
+  let now = 1000;
+  const t = fakeTarget(), p = pointers({ target: t }), i = input({ kino, pointers: p, now: () => now });
+  joystick({ input: i, x: 100, y: 300, radius: 50 });
+  down(t, 1, 100, 300);
+  emit(kino, { type: "tap", x: 100, y: 300, source: "touch" }); // Kino's tap may arrive before the DOM pointerup
+  assert.equal(i.pressed("ok"), false);
+  assert.equal(i.tapped(), null);
+  up(t, 1, 100, 300);
+  now += 399;
+  emit(kino, { type: "swipe", dir: "left", source: "touch" });
+  emit(kino, { type: "tap", x: 100, y: 300, source: "touch" });
+  assert.equal(i.swiped("left"), false);
+  assert.equal(i.pressed("ok"), false);
+  now += 2;
+  emit(kino, { type: "tap", x: 400, y: 100, source: "touch" }); // a later tap elsewhere is the person's again
+  assert.equal(i.pressed("ok"), true);
+  assert.deepEqual(i.tapped(), { x: 400, y: 100 });
+  i.endFrame();
+  down(t, 2, 600, 100); up(t, 2, 600, 100); // an unclaimed finger never mutes the next tap
+  emit(kino, { type: "tap", x: 600, y: 100, source: "touch" });
+  assert.equal(i.pressed("ok"), true);
+  emit(kino, { type: "down", key: "ok", source: "remote" }); // keys are never filtered
+  assert.equal(i.held("ok"), true);
+});
+
+test("input({ auto: false }) listens to nothing: the game routes events through feed(), so a dialogue can keep them", () => {
+  mkKino();
+  const i = input({ kino, auto: false });
+  assert.equal(kino.hs.length, 0);
+  emit(kino, { type: "down", key: "ok", source: "remote" });
+  assert.equal(i.pressed("ok"), false);
+  i.feed({ type: "down", key: "ok", source: "remote" });
+  assert.equal(i.pressed("ok"), true);
+  assert.equal(i.source, "remote");
+});
+
 const ctxFake = () => {
   const c = { measureText: (s) => ({ width: String(s).length * 10 }) };
   for (const m of ["save", "restore", "translate", "scale", "strokeRect", "drawImage", "beginPath", "rect", "fill", "stroke", "fillRect", "fillText"]) c[m] = () => {};
@@ -268,6 +306,20 @@ test("scenes.pop settles a pending transition first; pixelate keeps the overlay 
   sc2.pop({ type: "pixelate", duration: 400 });
   sc2.draw(ctxFake());
   assert.ok(log.includes("base:draw:off") && log.includes("over:draw:off"));
+});
+
+test("pixelate leaves the canvas's image smoothing as the game set it (pixel art stays crisp after the transition)", () => {
+  const k = { device: {} }, off = ctxFake();
+  const sc = scenes({ kino: k, width: 100, height: 100, offscreen: (w, h) => ({ width: w, height: h, getContext: () => off }) });
+  sc.add("a", { draw() {} }); sc.add("b", { draw() {} });
+  sc.switch("a");
+  sc.switch("b", null, { type: "pixelate", duration: 400 });
+  const ctx = ctxFake(), saved = [];
+  ctx.imageSmoothingEnabled = false;
+  ctx.save = () => saved.push(ctx.imageSmoothingEnabled);
+  ctx.restore = () => { ctx.imageSmoothingEnabled = saved.pop(); };
+  sc.draw(ctx);
+  assert.equal(ctx.imageSmoothingEnabled, false);
 });
 
 test("skin.mjs has no stray semicolons", () => {

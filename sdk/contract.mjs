@@ -702,6 +702,8 @@ function enhance(json, key, block, current, opts, exports) {
   if (block === null || typeof block !== "object" || Array.isArray(block)) return E.dropped.blockNotObject;
   const extra = Object.keys(block).filter((k) => !E.fields.includes(k)).sort()[0];
   if (extra !== undefined) return E.dropped.badField.replace("{field}", shownKey(extra));
+  // apiVersion 42: devices in a block keyed below 42 (that Kino would ignore it): the block is dropped, with this reason.
+  if (has(block, "devices") && key < contract.manifest.devices.apiVersion) return E.dropped.devicesNeedsApi.replace("{min}", String(contract.manifest.devices.apiVersion));
   const candidate = { ...json };
   if (has(block, "capabilities")) {
     const added = block.capabilities;
@@ -721,6 +723,7 @@ function enhance(json, key, block, current, opts, exports) {
   if (has(block, "slot")) candidate.slot = block.slot;
   if (has(block, "openFrom")) candidate.openFrom = block.openFrom;
   if (has(block, "setup")) candidate.setup = block.setup;
+  if (has(block, "devices")) candidate.devices = block.devices;
   candidate.apiVersion = key;
   const r = validateManifestObject(candidate, opts);
   if (!r.ok) return `${r.field}: ${r.message}`;
@@ -751,6 +754,7 @@ function enhance(json, key, block, current, opts, exports) {
     slot: has(block, "slot") ? r.manifest.slot : current.slot,
     openFromRoutes: has(block, "openFrom") ? r.manifest.openFromRoutes : current.openFromRoutes,
     setup: has(block, "setup") ? r.manifest.setup : current.setup,
+    devices: has(block, "devices") ? r.manifest.devices : current.devices,
     enhancementsApplied: [...current.enhancementsApplied, key],
   };
   // Task 18 (G13): the apiVersion the settings list was read at (the block's key when it carried one); kept out of the manifest's
@@ -1319,6 +1323,12 @@ function validateManifestObject(o, { knownPermissions = contract.permissions } =
     pluginStore = parseStoreBlock(o[contract.kinoStore.field]);
     if (!pluginStore) return bad(contract.kinoStore.field, contract.kinoStore.badMessage);
   }
+  // apiVersion 42, `devices` (ManifestParser.devicesOf): the platforms the plugin is for; ignored below it.
+  let devices = null;
+  if (o.apiVersion >= m.devices.apiVersion && has(o, "devices")) {
+    devices = devicesOf(o.devices);
+    if (!devices) return bad("devices", m.devices.badMessage);
+  }
   // Judged on what the app honours: below its apiVersion a field is ignored, so it forbids nothing there.
   if (catalogOnly) {
     const playback = { streamHosts: streamHostsAny, browser: browser && !browserPages };
@@ -1342,7 +1352,21 @@ function validateManifestObject(o, { knownPermissions = contract.permissions } =
   if (pluginStore) out.pluginStore = pluginStore; else delete out.pluginStore;
   // `signature` only where the app reads it (apiVersion 5+): an ignored one is dropped, as the app drops it.
   if (!signed) delete out.signature;
+  // apiVersion 42: the parsed `devices` (Kino's order), null = every platform; an ignored one (below 42) is null too.
+  out.devices = devices;
   return { ok: true, manifest: out };
+}
+
+/** ManifestParser.devicesOf: a non-empty list of different known devices (contract.manifest.devices.values), in that order, or null. */
+export function devicesOf(v) {
+  const known = contract.manifest.devices.values;
+  if (!Array.isArray(v) || v.length === 0 || new Set(v).size !== v.length || !v.every((d) => known.includes(d))) return null;
+  return known.filter((d) => v.includes(d));
+}
+
+/** PluginManifest.availableOn: whether the parsed manifest [m] is for a device of [kind] ("phone", "tv" or "desktop"). */
+export function availableOn(m, kind) {
+  return !m.devices || m.devices.includes(kind);
 }
 
 /** The functions of the `pluginStore` capability (contract.kinoStore): storeSync, and a live store's storeList and storeSearch. */

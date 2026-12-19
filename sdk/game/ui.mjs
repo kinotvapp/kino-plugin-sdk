@@ -22,6 +22,10 @@ export const button = (text, onPress, o = {}) => mk("button", true, { text, onPr
 export const toggle = (text, value, onChange, o = {}) => mk("toggle", true, { text, value: !!value, onChange, ...o });
 export const slider = (text, { min = 0, max = 1, step = 0.1, value = min } = {}, onChange, o = {}) => mk("slider", true, { text, min, max, step, value, onChange, ...o });
 export const choice = (text, options, index = 0, onChange, o = {}) => mk("choice", true, { text, options, index, onChange, ...o });
+/** Text typed through Kino's own keyboard (TV remote, phone or physical): OK or a tap opens kino.app.prompt; `value` holds the text.
+ *  kind: 'text' | 'number' | 'code'; maxLength 1..200; hint shows while empty. onChange(value) after the person confirms. */
+export const textField = (text, { kind = "text", maxLength = 200, value = "", hint = "" } = {}, onChange, o = {}) =>
+  mk("textField", true, { text, kind, maxLength, value: String(value), hint, onChange, ...o });
 export const label = (text, o = {}) => mk("label", false, { text, ...o });
 export const image = (img, o = {}) => mk("image", false, { img, ...o });
 export const bar = ({ value = 0, max = 1 } = {}, o = {}) => mk("bar", false, { value, max, ...o });
@@ -62,6 +66,7 @@ function size(w, B) {
   else if (w.type === "button") { nw = txtW(S, w.text) + 2 * p; nh = lh + 2 * p; }
   else if (w.type === "toggle") { nw = txtW(S, w.text) + 2 * p + 24 + 56; nh = lh + 2 * p; }
   else if (w.type === "choice") { nw = txtW(S, w.text) + Math.max(0, ...w.options.map((s) => txtW(S, "< " + s + " >"))) + 3 * p + 24; nh = lh + 2 * p; }
+  else if (w.type === "textField") { nw = txtW(S, w.text) + Math.max(160, txtW(S, w.value || w.hint)) + 3 * p; nh = lh + 2 * p; }
   else if (w.type === "slider") { nw = Math.max(txtW(S, w.text) + txtW(S, String(w.max)) + 3 * p + 24, 240); nh = lh + 2 * p + 20; }
   else if (w.type === "label") { const m = measure(S.font, S.uppercase ? String(w.text).toUpperCase() : w.text, { maxWidth: S.maxWidth, ctx: S.ctx }); nw = m.width; nh = m.height; }
   else if (w.type === "image") { nw = S.width ?? w.img.width; nh = S.height ?? w.img.height; }
@@ -76,7 +81,7 @@ function size(w, B) {
   w.w = w.nw; w.h = w.nh;
 }
 
-const STRETCH = new Set(["button", "toggle", "choice", "slider", "label", "bar", "panel"]);
+const STRETCH = new Set(["button", "toggle", "choice", "slider", "textField", "label", "bar", "panel"]);
 
 // Positions `items` from (ox, oy); returns the content size. Items are stretched to the common cell size (or minW).
 function arrange(items, cfg, ox, oy, minW, B, maxW = Infinity) {
@@ -173,6 +178,19 @@ export function menu(o = {}) {
     else if (w.type === "toggle") { w.value = !w.value; w.onChange?.(w.value); }
     else if (w.type === "choice") choiceStep(w, 1);
     else if (w.type === "slider" && p) sliderX(w, base(), p.x);
+    else if (w.type === "textField") prompt(w);
+  }
+
+  // One prompt at a time; the game is paused by Kino while it shows. null (cancel) keeps the value.
+  function prompt(w) {
+    const kino = K(o);
+    if (w.asking || !kino?.app?.prompt) return;
+    w.asking = true;
+    const done = (v) => { w.asking = false; if (typeof v === "string" && v !== w.value) { w.value = v; w.onChange?.(v); } };
+    let asked;
+    // A prompt that throws at once frees the field right away.
+    try { asked = kino.app.prompt({ title: w.text, hint: w.hint, initial: w.value.slice(0, w.maxLength), maxLength: w.maxLength, kind: w.kind }); } catch (e) { done(null); return; }
+    Promise.resolve(asked).then(done, () => done(null));
   }
 
   function handle(e) {
@@ -407,6 +425,9 @@ function paint(ctx, w, B, X) {
     ctx.fillStyle = S.color; ctx.fillRect(sx + (w.value ? 30 : 2), sy + 2, 24, 24);
   } else if (w.type === "choice") {
     rect(on(S.background)); T(w.text, w.x + p, ty, "left", fg); T("< " + (w.options[w.index] ?? "") + " >", w.x + w.w - p, ty, "right", fg);
+  } else if (w.type === "textField") {
+    rect(on(S.background)); T(w.text, w.x + p, ty, "left", fg);
+    T(w.value || w.hint, w.x + w.w - p, ty, "right", w.value ? fg : S.hintColor ?? S.outline);
   } else if (w.type === "slider") {
     rect(on(S.background)); T(w.text, w.x + p, w.y + p, "left", fg); T(String(w.value), w.x + w.w - p, w.y + p, "right", fg);
     const tx0 = w.x + p, tw = w.w - 2 * p, tyy = w.y + w.h - p - 8, r = (w.value - w.min) / ((w.max - w.min) || 1);

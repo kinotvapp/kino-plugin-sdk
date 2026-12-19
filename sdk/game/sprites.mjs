@@ -1,28 +1,28 @@
 // Sprite sheets for Kino canvas games (MIT, no dependencies): one `Sheet` API over Aseprite JSON (array/hash),
-// TexturePacker JSON (hash/array), plain grids, loose frame images and single images. Parsing and timing are pure;
+// TexturePacker JSON (hash/array), the Piskel MCP's export_atlas JSON, plain grids, loose frame images and single images. Parsing and timing are pure;
 // only `Sheet.from*` (image loading) and `AnimPlayer.draw` touch the browser.
 
 const DEFAULT_MS = 100;
 const DEFAULT_MAX_TEXTURE = 4096;
 
 const frameOf = (f, defMs, name) => {
-  const r = f.frame, ss = f.spriteSourceSize, sz = f.sourceSize;
+  const r = f.frame ?? f, ss = f.spriteSourceSize, sz = f.sourceSize; // Piskel puts x/y/w/h on the frame itself
   return {
     name: f.filename ?? name,
     x: r.x, y: r.y, w: r.w, h: r.h, // the rect as stored in the image (swapped w/h when rotated)
     rotated: !!f.rotated, trimmed: !!f.trimmed,
     sourceW: sz ? sz.w : (f.rotated ? r.h : r.w), sourceH: sz ? sz.h : (f.rotated ? r.w : r.h),
     offX: ss ? ss.x : 0, offY: ss ? ss.y : 0,
-    durationMs: f.duration > 0 ? f.duration : defMs,
+    durationMs: (f.duration ?? f.durationMs) > 0 ? (f.duration ?? f.durationMs) : defMs,
   };
 };
 
-/** Detects Aseprite / TexturePacker, array or hash `frames`. */
+/** Detects Aseprite / TexturePacker / Piskel, array or hash `frames`. */
 export function parseAtlas(json) {
   const entries = Array.isArray(json.frames) ? json.frames.map((f) => [undefined, f]) : Object.entries(json.frames || {});
   const frames = entries.map(([n, f]) => frameOf(f, DEFAULT_MS, n));
   const anims = {};
-  for (const t of json.meta?.frameTags || []) {
+  for (const t of json.meta?.frameTags || json.tags || []) { // Piskel: top-level `tags`
     const idx = [];
     for (let i = t.from; i <= t.to; i++) idx.push(i);
     const direction = t.direction === "reverse" ? "reverse" : String(t.direction || "").startsWith("pingpong") ? "pingpong" : "forward";
@@ -76,6 +76,17 @@ export class AnimPlayer {
 const defaultLoadImage = async (url) => { const im = new Image(); im.src = url; await im.decode(); return im; };
 const defaultLoadJson = async (url) => (await fetch(url)).json();
 
+/**
+ * A picture source as a same-origin URL: a plugin file path as it is, or `{ remote: url, maxBytes? }`, which Kino fetches
+ * (kino.image.load: the plugin's declared hosts and Kino's TMDB images, https only) and serves at /_kino/img/<id>.
+ */
+export async function imageUrl(src, o = {}) {
+  if (!src || typeof src !== "object") return src;
+  if (typeof src.remote !== "string") throw new Error("image source must be a file path or { remote: url }");
+  const r = await (o.kino || globalThis.kino).image.load(src.remote, src.maxBytes != null ? { maxBytes: src.maxBytes } : undefined);
+  return r.url;
+}
+
 function checked(img, o) {
   if (img.width > (o.maxTextureSize || DEFAULT_MAX_TEXTURE) || img.height > (o.maxTextureSize || DEFAULT_MAX_TEXTURE))
     throw new Error(`sprite sheet too large: ${img.width}x${img.height}`);
@@ -101,7 +112,8 @@ export class Sheet {
     const frames = imgs.map((img) => ({ x: 0, y: 0, w: img.width, h: img.height, rotated: false, trimmed: false, sourceW: img.width, sourceH: img.height, offX: 0, offY: 0, durationMs: DEFAULT_MS, img }));
     return new Sheet(null, frames);
   }
-  static fromImage(url, o = {}) { return Sheet.fromFrames([url], o); }
+  /** url: a plugin file path, or { remote, maxBytes? } fetched by Kino (see imageUrl). */
+  static async fromImage(url, o = {}) { return Sheet.fromFrames([await imageUrl(url, o)], o); }
 
   define(name, frames, { fps, direction = "forward", loop = true } = {}) {
     this.anims[name] = { frames, direction, loop, ...(fps ? { fps } : {}) };

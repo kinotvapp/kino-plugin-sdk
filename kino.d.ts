@@ -1,4 +1,4 @@
-// TypeScript declarations for Kino plugins (apiVersion 1 to 41; 41 adds `screen.web` (a local HTML page the screen runs offline); 40 adds the `trailer` capability (a trailer for the title's page); 39 adds the `codec` capability and manifest block (a companion codec app and the MIME types it decodes); 38 adds `slot.surfaces`, `surface` in the slot context and `play` in a slot press's answer (the player slot on the phone's players, and a press that plays a title of yours); 37 adds kino.theme.applyFromUrl / applyFromImage (set an image as the person's Kino theme from a press, behind Kino's own sheet) and startAtMs on a live channel stream (Kino 0.9.96); 36 adds the video screen node; 35 adds the homeWidget capability (the widget export: a few titles for Kino's home-screen widget on the phone; Kino 0.9.94) and, additively (no plugin needs to declare 35; Kino 0.9.94), the screen context's insets and caps (the safe area in dp and what this Kino draws: "immersive", "focusDetails", "focusLogo"), the root Scaffold's immersive (no Kino bar, edge to edge, Kino's own floating Close), focusData and focusSlot (Kino swaps a screen's backdrop, title, subtitle and play button when D-pad focus moves, with no call to you; and its title's logo picture instead of the title text, `caps.includes("focusLogo")`), go.addShortcut (go: { addShortcut: true }: Android's launcher is asked to pin a shortcut to your own plugin on the phone's home screen, from the person's own tap), kino.plugins in a scheduled job (call, callAll and providers to the doors the plugin consumes, each one of the run's requests) and go.episode (go: { episode: { origin, ref, season, episode, id?, title?, adult? } }: one chapter of another plugin's series, from a screen tap or a bell notice, played in that plugin); 34 adds the resolver role (a consumes entry by role: "resolver" reaches whichever installed plugin opens the standard resolver door, and a Stream may hand over a video server's page as embed instead of a url); 33 adds go.applyImageTheme (a screen offers the person an image as their Kino theme, behind Kino's own confirmation sheet; Kino 0.9.93); 32 adds the queue capability (a music or podcast plugin keeps the person's play queue going: Kino asks its optional upNext export when the queue runs out, and it edits what comes next from the person's own presses; a plain consent line and a switch in Ajustes; only beside resolve); 31 adds plugin federation (a consumes entry by author, kino.plugins.callAll and kino.plugins.providers, and a screen card's origin: Kino opens and plays it in the plugin that found it); 30 adds the manifest's setup block (a setup step Kino runs and shows: the setupStatus and setupRun exports); 29 adds the relinkTelegram screen go (go: { relinkTelegram: true }: Kino's own "Reautenticar Telegram" screen, where the person re-validates this device with their Telegram account, for an identity plugin whose sign-in failed because this device has no Telegram validation; honoured on the person's own tap only); 28 adds the vault capability (kino.vault.get(): your plugin's own sealed secret from the Kino secrets vault; requires identity); 27 adds the clockLive stream field (KinoStream.clockLive: a clock-enumerated sliding-window live HLS feed Kino synthesizes itself on its local proxy, for live from an open CDN whose segment URLs are enumerable by a media clock; capability-free, live only); 26 adds to appThemes the painted surfaces, gloss, layout, assets, background image and font; 25 lets a stream's `subtitles` entry carry its own decrypted `text` (with `format`) instead of a `url` (Kino 0.9.86, provisional); 24 lets a stream's `drm` be a list of options and adds the `clearkey` type (Kino 0.9.85, provisional); 23 adds the playerSlot capability (up to three small elements in the top-right corner of the TV player: the playerSlot and playerSlotAction exports and the manifest's slot block); 22 adds the progress capability (kino.progress: how far along the person is in something that is not a video, kept by Kino and read back with `kino.progress.list`; Kino draws nothing from it, the plugin builds its own shelf); 21 adds the files capability (kino.files: files on the person's device, picked by the person, read by ranges and played through a kino-file: address); 20 adds the visualBrowser manifest key (kino.visualBrowser.open: a web window the person sees and drives, on the plugin's own hosts, to sign in or finish a step) and the plugin protocol (the manifest's provides and consumes blocks and kino.plugins.call: one plugin uses the doors another opens, through Kino); 19 adds the lyrics capability (the lyrics(query) export: a song's time-synced or plain lyrics for the music player's overlay); 18 adds the app themes (go.useTheme, go.setExperience, appThemes with price, experience and logo); 17 adds the stats operation of the library capability (kino.library.stats, a month's totals and top titles); 16 adds the coins capability (kino.coins: the person's Kino coins balance, and giving one coin for a post); 15 adds the identity capability (kino.identity.telegram: a per-plugin pseudonym of the person and the signed token that proves it), the notifications capability (kino.notifications: notices in the Home bell), library episodes (the latest season and episode of a watched series) and the pluginStore capability (the plugin is a source of plugins for Kino's store: storeSync, and storeList and storeSearch for a live store); 14 adds the screen capability (screen, screenEvent and the manifest's screen block: a full-screen canvas the plugin builds), library, playerPanelTab, playerControl, room (kino.room, a mailbox hosted on the person's device over the Internet), schedule (background jobs: the manifest's jobs and the job export) and the manifest's enhancements; 13 adds the socket capability (kino.ws, outbound WebSockets) and the byteSource capability (a stream whose bytes the plugin serves through its read export) and the storageLarge capability (a 16 MiB kino.storage for a plugin that keeps a catalog) and the catalog capability (kino.catalog, a searchable SQLite catalog of up to 100,000 items per plugin in a 64 MiB file) and the qrScan capability (kino.qr.scan, the phone's camera scanner for a QR code) and the settings form's qr setting (a QR whose text settingsStatus gives, refreshed every refreshMs) and the kino.crypto operations aesIge, modPow, gunzip, convert and aesIgeVerify and the imageSource capability (a poster, backdrop, still or hero image the plugin serves through its image export, KinoImageRef); 12 adds the syncProvider capability (syncPull, syncPush, syncStatus and the manifest's sync block); 11 adds the externalResolve capability (a stream's `external` hand-off to a resolver app, the manifest's externalResolver) and, from Kino 0.9.66, a stream's advisory `media` and its `portable` universal copy; 10 adds the playlists capability; 9 adds the player panel (panel, panelAction, playerEvent, the manifest's panel and settingsLayout), fetchHosts "any" for hand-written plugins, English setting texts and kino.meta by title; 8 adds the audio item kinds music and podcast; 7 adds tracking and segments; apiVersion 5 only adds the manifest's signature, 6 the plain-plugin SDK: typed and larger secrets, migrate, signed streams, the settings form, debug, telemetry, section, categories, theme and scopedSearch). Reference them from plugin.js
+// TypeScript declarations for Kino plugins (apiVersion 1 to 42; 42 adds the manifest's `devices` (the platforms a plugin appears on: phone, tv, desktop; manifest-only); 41 adds `screen.web` (a local HTML page the screen runs offline, with its own page-side `kino` declared in namespace KinoWebPage, and `kino.web` plus the `web_<name>` exports for the plugin's script); 40 adds the `trailer` capability (a trailer for the title's page); 39 adds the `codec` capability and manifest block (a companion codec app and the MIME types it decodes); 38 adds `slot.surfaces`, `surface` in the slot context and `play` in a slot press's answer (the player slot on the phone's players, and a press that plays a title of yours); 37 adds kino.theme.applyFromUrl / applyFromImage (set an image as the person's Kino theme from a press, behind Kino's own sheet) and startAtMs on a live channel stream (Kino 0.9.96); 36 adds the video screen node; 35 adds the homeWidget capability (the widget export: a few titles for Kino's home-screen widget on the phone; Kino 0.9.94) and, additively (no plugin needs to declare 35; Kino 0.9.94), the screen context's insets and caps (the safe area in dp and what this Kino draws: "immersive", "focusDetails", "focusLogo"), the root Scaffold's immersive (no Kino bar, edge to edge, Kino's own floating Close), focusData and focusSlot (Kino swaps a screen's backdrop, title, subtitle and play button when D-pad focus moves, with no call to you; and its title's logo picture instead of the title text, `caps.includes("focusLogo")`), go.addShortcut (go: { addShortcut: true }: Android's launcher is asked to pin a shortcut to your own plugin on the phone's home screen, from the person's own tap), kino.plugins in a scheduled job (call, callAll and providers to the doors the plugin consumes, each one of the run's requests) and go.episode (go: { episode: { origin, ref, season, episode, id?, title?, adult? } }: one chapter of another plugin's series, from a screen tap or a bell notice, played in that plugin); 34 adds the resolver role (a consumes entry by role: "resolver" reaches whichever installed plugin opens the standard resolver door, and a Stream may hand over a video server's page as embed instead of a url); 33 adds go.applyImageTheme (a screen offers the person an image as their Kino theme, behind Kino's own confirmation sheet; Kino 0.9.93); 32 adds the queue capability (a music or podcast plugin keeps the person's play queue going: Kino asks its optional upNext export when the queue runs out, and it edits what comes next from the person's own presses; a plain consent line and a switch in Ajustes; only beside resolve); 31 adds plugin federation (a consumes entry by author, kino.plugins.callAll and kino.plugins.providers, and a screen card's origin: Kino opens and plays it in the plugin that found it); 30 adds the manifest's setup block (a setup step Kino runs and shows: the setupStatus and setupRun exports); 29 adds the relinkTelegram screen go (go: { relinkTelegram: true }: Kino's own "Reautenticar Telegram" screen, where the person re-validates this device with their Telegram account, for an identity plugin whose sign-in failed because this device has no Telegram validation; honoured on the person's own tap only); 28 adds the vault capability (kino.vault.get(): your plugin's own sealed secret from the Kino secrets vault; requires identity); 27 adds the clockLive stream field (KinoStream.clockLive: a clock-enumerated sliding-window live HLS feed Kino synthesizes itself on its local proxy, for live from an open CDN whose segment URLs are enumerable by a media clock; capability-free, live only); 26 adds to appThemes the painted surfaces, gloss, layout, assets, background image and font; 25 lets a stream's `subtitles` entry carry its own decrypted `text` (with `format`) instead of a `url` (Kino 0.9.86, provisional); 24 lets a stream's `drm` be a list of options and adds the `clearkey` type (Kino 0.9.85, provisional); 23 adds the playerSlot capability (up to three small elements in the top-right corner of the TV player: the playerSlot and playerSlotAction exports and the manifest's slot block); 22 adds the progress capability (kino.progress: how far along the person is in something that is not a video, kept by Kino and read back with `kino.progress.list`; Kino draws nothing from it, the plugin builds its own shelf); 21 adds the files capability (kino.files: files on the person's device, picked by the person, read by ranges and played through a kino-file: address); 20 adds the visualBrowser manifest key (kino.visualBrowser.open: a web window the person sees and drives, on the plugin's own hosts, to sign in or finish a step) and the plugin protocol (the manifest's provides and consumes blocks and kino.plugins.call: one plugin uses the doors another opens, through Kino); 19 adds the lyrics capability (the lyrics(query) export: a song's time-synced or plain lyrics for the music player's overlay); 18 adds the app themes (go.useTheme, go.setExperience, appThemes with price, experience and logo); 17 adds the stats operation of the library capability (kino.library.stats, a month's totals and top titles); 16 adds the coins capability (kino.coins: the person's Kino coins balance, and giving one coin for a post); 15 adds the identity capability (kino.identity.telegram: a per-plugin pseudonym of the person and the signed token that proves it), the notifications capability (kino.notifications: notices in the Home bell), library episodes (the latest season and episode of a watched series) and the pluginStore capability (the plugin is a source of plugins for Kino's store: storeSync, and storeList and storeSearch for a live store); 14 adds the screen capability (screen, screenEvent and the manifest's screen block: a full-screen canvas the plugin builds), library, playerPanelTab, playerControl, room (kino.room, a mailbox hosted on the person's device over the Internet), schedule (background jobs: the manifest's jobs and the job export) and the manifest's enhancements; 13 adds the socket capability (kino.ws, outbound WebSockets) and the byteSource capability (a stream whose bytes the plugin serves through its read export) and the storageLarge capability (a 16 MiB kino.storage for a plugin that keeps a catalog) and the catalog capability (kino.catalog, a searchable SQLite catalog of up to 100,000 items per plugin in a 64 MiB file) and the qrScan capability (kino.qr.scan, the phone's camera scanner for a QR code) and the settings form's qr setting (a QR whose text settingsStatus gives, refreshed every refreshMs) and the kino.crypto operations aesIge, modPow, gunzip, convert and aesIgeVerify and the imageSource capability (a poster, backdrop, still or hero image the plugin serves through its image export, KinoImageRef); 12 adds the syncProvider capability (syncPull, syncPush, syncStatus and the manifest's sync block); 11 adds the externalResolve capability (a stream's `external` hand-off to a resolver app, the manifest's externalResolver) and, from Kino 0.9.66, a stream's advisory `media` and its `portable` universal copy; 10 adds the playlists capability; 9 adds the player panel (panel, panelAction, playerEvent, the manifest's panel and settingsLayout), fetchHosts "any" for hand-written plugins, English setting texts and kino.meta by title; 8 adds the audio item kinds music and podcast; 7 adds tracking and segments; apiVersion 5 only adds the manifest's signature, 6 the plain-plugin SDK: typed and larger secrets, migrate, signed streams, the settings form, debug, telemetry, section, categories, theme and scopedSearch). Reference them from plugin.js
 // with `/// <reference path="./kino.d.ts" />` for editor help; Kino itself runs plain JavaScript.
 // The numbers in the comments come from contract.json, which is authoritative. The app checks that
 // every `kino` member declared here exists in its runtime and nothing else does (KinoDtsTest).
@@ -1284,8 +1284,8 @@ interface KinoManifestConsumesEntry {
 /** The manifest's `consumes` (apiVersion 20, or `enhancements["20"]`): at most 8 entries keyed by the alias `kino.plugins.call` takes. */
 type KinoManifestConsumes = Record<string, KinoManifestConsumesEntry>;
 
-/** Why `kino.plugins.call` rejected (the Error's `code`). */
-type KinoProtocolErrorCode = "provider_missing" | "not_declared" | "bad_input" | "bad_output" | "rate_limited" | "timeout" | "provider_failed";
+/** Why `kino.plugins.call` rejected (the Error's `code`); `not_allowed` where Kino has no broker (outside Kino, a test host). */
+type KinoProtocolErrorCode = "provider_missing" | "not_declared" | "bad_input" | "bad_output" | "rate_limited" | "timeout" | "provider_failed" | "not_allowed";
 
 /** Why `kino.plugins.setup` or `kino.plugins.setupStatus` rejected (the Error's `code`, apiVersion 30). */
 type KinoSetupErrorCode = "not_installed" | "no_setup" | "bad_request" | "refused" | "permission_denied" | "busy" | "rate_limited" | "timeout";
@@ -3617,6 +3617,8 @@ interface StoreEntry {
   signed?: boolean;
   /** A hint of the author key that signs it (64 lowercase hex); display only. */
   authorKey?: string;
+  /** apiVersion 42: the platforms the plugin is for (its manifest's `devices`); Kino hides the card on another one. */
+  devices?: ("phone" | "tv" | "desktop")[];
 }
 
 /** `storeSync(arg)`: the argument (apiVersion 15, capability "pluginStore"). */
@@ -4944,6 +4946,32 @@ declare namespace kino {
   }
 
   /**
+   * `kino.web` (apiVersion 41): the plugin's own `screen.web` game page. The page stays offline and asks this script for what
+   * it needs: `kino.script.call(name, arg)` in the page runs your export `web_<name>(arg, ctx)` (see {@link KinoWebScriptExport}),
+   * which can use every capability the plugin declared (kino.fetch on its hosts, kino.ai, kino.identity, kino.catalog...), except
+   * `kino.browser.page`: a hidden page is read only from search, home, browse, episodes, details, section, resolve and lyrics, so
+   * a `web_` export gets `not_allowed`. It exists only for a plugin with a `screen.web` page, and never in a scheduled job:
+   * feature-test with `kino.web?.post`.
+   *
+   * @example
+   *   // plugin.js: the page asks for a line of dialogue; kino.ai needs the person's action, so only a press gets one.
+   *   export async function web_talk(arg, ctx) {
+   *     if (!ctx.action) return { text: null };
+   *     const r = await kino.ai.ask({ prompt: `Say one short line as ${arg.npc}.`, maxChars: 200 });
+   *     return { text: r.ok ? r.text : null };
+   *   }
+   */
+  namespace web {
+    /**
+     * Pushes `message` (any JSON value within the page bridge's caps) to the plugin's open game page as `{ type: "script", message }`;
+     * the page reads it with `kino.script.on(fn)`. Resolves true when the page took it, false when no page of the plugin is open or
+     * 32 posts (8 MiB) still wait to reach it.
+     * Rejects `too_large` past the caps.
+     */
+    function post(message: unknown): Promise<boolean>;
+  }
+
+  /**
    * `kino.visualBrowser` (apiVersion 20, manifest `"visualBrowser": true`): a browser WINDOW THE PERSON SEES AND DRIVES, to sign in,
    * solve a challenge or accept a site's terms. `kino.browser` is hidden and nobody can type in it; this is the same idea with a
    * window. It exists only for a plugin whose manifest declares the key (otherwise `kino.visualBrowser` is undefined, as on a Kino
@@ -5278,3 +5306,269 @@ interface KinoManifestSync {
   provision: string[];
   generateKey?: boolean;
 }
+
+// ---------- the page-side `kino` of a screen.web page (apiVersion 41) ----------
+// Not the plugin runtime's `kino` (declared above): this is the object Kino injects into a local HTML page, see web-canvas.md.
+// Declare it in the page's own script with `/** @type {KinoWebPage.Kino} */ const kino = window.kino;` or
+// `declare const kino: KinoWebPage.Kino;`, and do not load both declarations in one project.
+
+declare namespace KinoWebPage {
+  /** Stops a listener. */
+  type Unsubscribe = () => void;
+
+  /**
+   * The errors a call rejects with: `Error` plus a `code`. Any call rejects `rate_limited` at once while 64 requests (or 16 MiB
+   * of them) still wait for Kino's answer.
+   */
+  type ErrorCode = "bad_args" | "bad_request" | "invalid_request" | "unknown_op" | "unsupported" | "rate_limited" | "too_large" | "busy" | "needs_press" | "internal" | "not_found" | "timeout" | "failed" | "not_image" | "cancelled" | "unknown_pack" | KinoRoomErrorCode | KinoProtocolErrorCode;
+  interface PageError extends Error { code: ErrorCode }
+
+  type Key = "up" | "down" | "left" | "right" | "ok" | "a" | "b" | "x" | "y" | "start" | "select" | "l" | "r";
+  type Dir = "up" | "down" | "left" | "right";
+
+  /** Back is never delivered to the page. Remote extras: Menu is `select`, play/pause `start`, rewind/channel up/page up `l`, fast-forward/channel down/page down `r`. */
+  type InputEvent =
+    | { type: "down" | "up"; key: Key; source: "remote" | "keyboard" | "gamepad" }
+    | { type: "tap" | "hold" | "release"; x: number; y: number; source: "touch" | "mouse" }
+    | { type: "swipe"; dir: Dir; source: "touch" | "mouse" }
+    /** Hover and drag; `pressed` is true while the left button is held. */
+    | { type: "move"; x: number; y: number; pressed: boolean; source: "mouse"; dx?: undefined }
+    /** Captured (locked) pointer: relative motion in CSS px. */
+    | { type: "move"; dx: number; dy: number; captured: true; source: "mouse" }
+    /** `dy` in CSS px, positive = down. */
+    | { type: "wheel"; dy: number; source: "mouse" };
+
+  interface Device {
+    kind: "tv" | "phone";
+    orientation: "landscape" | "portrait";
+    /** CSS px. */
+    width: number;
+    height: number;
+    dpr: number;
+    /** CSS px kept clear of the notch, rounded corners and the gesture bar. */
+    safeArea: { top: number; right: number; bottom: number; left: number };
+    lang: "es" | "en";
+    reducedMotion: boolean;
+    /** Kino's theme tokens as "#AARRGGBB" (accent, onAccent, surface, textPrimary, outline, focus, onFocus ...). */
+    theme: { [token: string]: string };
+    /** A rotation, resize or safe-area change; the object is updated in place and passed back. */
+    onChange(cb: (device: Device) => void): Unsubscribe;
+  }
+
+  type Orientation = "any" | "landscape" | "portrait";
+
+  /** The screen protocol's go shapes a page may use with `kino.app.go`, read by the same rules as a screen's `go`. */
+  type Go =
+    | { titleByIds: KinoScreenTitleByIds }
+    | { episode: KinoScreenEpisode }
+    | { plugin: { repo: string; route?: string; args?: Record<string, unknown>; query?: string } }
+    | { search: { q?: string; scope?: "all" } }
+    | { url: KinoScreenUrl }
+    | { installPlugin: KinoScreenInstallPlugin };
+
+  interface App {
+    /** Hides Kino's loading screen (automatic after 10 s). */
+    ready(): Promise<void>;
+    /** Leaves the game, back to where it opened from. */
+    exit(): Promise<void>;
+    /** Locks or frees the phone's orientation while the game runs. Resolves false on a TV. */
+    setOrientation(value: Orientation): Promise<boolean>;
+    /**
+     * Opens one of Kino's pages, only within 2 s of the person's own press (`needs_press` otherwise), and one press opens one page.
+     * Exactly one shape; `search` takes only `q` and `scope`; a `plugin` naming this game's own plugin is `bad_args`. The game
+     * pauses and Kino's pause overlay waits for the person to come back. `true` only says Kino accepted the request: Kino may still
+     * refuse it (the 18+ lock, a plugin that is not installed...) and then tells the person itself. A paused page cannot go.
+     */
+    go(go: Go): Promise<true>;
+    /**
+     * Kino's own text dialog (the game pauses while it shows): the text typed, cut to `maxLength`, or null when the person cancels.
+     * `title` and `hint` at most 80 characters, `maxLength` 1 to 200 (default 200), `initial` within it, `kind` "text" (default),
+     * "number" or "code". One at a time (`busy`). After a cancel the next prompt needs a fresh press (`needs_press`), so Back always
+     * reaches the pause overlay; a paused page cannot prompt.
+     */
+    prompt(options?: { title?: string; hint?: string; initial?: string; maxLength?: number; kind?: "text" | "number" | "code" }): Promise<string | null>;
+    onPause(cb: () => void): Unsubscribe;
+    onResume(cb: () => void): Unsubscribe;
+    /**
+     * Kino holds audio focus (game usage) while the game plays and tells the page when it loses or regains it (another app
+     * plays, a call); the last state is sent again to every new document. The kit's `audio()` listens to it.
+     */
+    onAudioFocus(cb: (e: { focus: "loss" | "transient" | "duck" | "gain" }) => void): Unsubscribe;
+  }
+
+  /** A picture Kino holds for this session, served on the page's own origin. */
+  interface KinoImage {
+    /** 16 lowercase hex characters, unguessable, valid until the game closes. */
+    id: string;
+    /** `"/_kino/img/<id>"`: use it in `<img>`, `drawImage` or the kit's `Sheet`. */
+    url: string;
+    width: number;
+    height: number;
+  }
+
+  /**
+   * Pictures Kino fetches or the person picks (the page itself stays offline). PNG, JPEG, WebP or GIF by the first bytes, at
+   * most 8,000,000 bytes and 4096 px a side, kept in memory for the session (a quarter of Kino's memory, at most 48 MB; least recently used out). Rejects with
+   * `bad_args`, `needs_press`, `not_allowed`, `too_large`, `not_image`, `failed`, `cancelled`, `unsupported`, `busy` (16 loads
+   * waiting or running) or `rate_limited` (30 loads every 10 s).
+   */
+  interface Images {
+    /** https only, under the plugin's own `kino.fetch` hosts (never the home network) plus Kino's TMDB images. `maxBytes` 1 to 8,000,000. */
+    load(url: string, options?: { maxBytes?: number }): Promise<KinoImage>;
+    /**
+     * Android's photo picker, only right after the person's own press (one press, one picker). Re-encoded without metadata
+     * (no GPS), upright, at most 4096 px; it never leaves the device. `unsupported` on a device without a picker.
+     */
+    pick(): Promise<KinoImage>;
+  }
+
+  /** A downloadable pack's state: `progress` is 0 to 1. */
+  type PackState = "absent" | "queued" | "downloading" | "ready" | "failed";
+
+  /** One of `screen.web.packs`, as `kino.packs.list()` gives it. */
+  interface PackInfo {
+    id: string;
+    title: { es: string; en: string };
+    /** The pack's declared total. */
+    bytes: number;
+    state: PackState;
+    progress: number;
+  }
+
+  /**
+   * Downloadable chapters (`screen.web.packs`): Kino downloads them (the page has no network) and serves
+   * `/packs/<id>/<path>` once the whole pack is ready. An undeclared id rejects `unknown_pack`; a Kino without packs `unsupported`.
+   */
+  interface Packs {
+    list(): Promise<PackInfo[]>;
+    /** Queues the download. Without `background` (or `false`) it runs expedited, the game waiting for it; `true`: no hurry. */
+    download(id: string, options?: { background?: boolean }): Promise<void>;
+    cancel(id: string): Promise<void>;
+    remove(id: string): Promise<void>;
+    /** Each change of a pack's state or progress. */
+    on(cb: (e: { id: string; state: PackState; progress: number }) => void): Unsubscribe;
+  }
+
+  type MotionKind = "gyro" | "accel" | "tilt";
+
+  /** One push of the sensors' latest readings (only the kinds started), in screen axes: x right, y up. `t` is Kino's clock in ms. */
+  interface MotionEvent {
+    type: "motion";
+    /** rad/s. */
+    gyro?: { x: number; y: number; z: number };
+    /** m/s², gravity included. */
+    accel?: { x: number; y: number; z: number };
+    /** Degrees: roll > 0 is the right edge down, pitch > 0 the top edge down. */
+    tilt?: { pitch: number; roll: number; yaw: number };
+    t: number;
+  }
+
+  /**
+   * The device's motion sensors, read natively and turned to the screen's rotation. Kino stops them on pause, background and
+   * close and starts them again when the game runs. The kit's `tilt()` and `shake()` sit on it.
+   */
+  interface Motion {
+    /** Which sensors this device has. */
+    readonly available: { gyro: boolean; accel: boolean; tilt: boolean };
+    /**
+     * Starts the kinds asked for (default every kind) at `rate` "game" (60 Hz, default) or "ui" (15 Hz), replacing an earlier
+     * start; resolves with the kinds this device actually started (`bad_args` for an unknown rate or kind).
+     */
+    start(options?: { rate?: "game" | "ui"; kinds?: MotionKind[] }): Promise<MotionKind[]>;
+    stop(): Promise<void>;
+    /** At most one push per rate interval, with a last one when the device comes to rest. */
+    on(cb: (e: MotionEvent) => void): Unsubscribe;
+  }
+
+  interface Storage {
+    /** The plugin's own store, shared with its JavaScript and synced (device-only, never synced, with `storageLarge`). `null` for a missing or expired key. */
+    get(key: string): Promise<string | null>;
+    /** `ttlMs`: 1 to 2,592,000,000 ms. Over the cap rejects with code "too_large". */
+    set(key: string, value: string, options?: { ttlMs?: number }): Promise<void>;
+    remove(key: string): Promise<void>;
+    keys(): Promise<string[]>;
+  }
+
+  type Cursor = "default" | "none" | "pointer" | "crosshair" | "grab" | "grabbing" | "text";
+
+  interface Input {
+    on(cb: (event: InputEvent) => void): Unsubscribe;
+    /** The mouse pointer while over the game. */
+    setCursor(name: Cursor): Promise<void>;
+    /** Locks the mouse for relative movement; rejects with "unsupported" below Android 8. Kino releases it on pause, Back, background and close. */
+    capturePointer(on: boolean): Promise<boolean>;
+  }
+
+  interface Haptics {
+    /** `{ device, gamepad }`: which motors exist. */
+    readonly available: { device: boolean; gamepad: boolean };
+    /**
+     * A pulse of `ms`, or a pattern `[on, off, on, ...]`: at most 20 entries and 5,000 ms in total, each pulse at most 500 ms,
+     * at most 10 calls a second ("rate_limited"). `strength` 0..1; `on` "auto" (default), "device" or "gamepad".
+     * Resolves false when there is no motor to drive. A paused page cannot vibrate.
+     */
+    vibrate(pattern: number | number[], options?: { strength?: number; on?: "auto" | "device" | "gamepad" }): Promise<boolean>;
+  }
+
+  /**
+   * The plugin's own `kino.room`, with the same rules, limits and error codes. `open` and `join` count as the person's own press only
+   * within 2 s of their input, and use that press up (one press, one open or join). A game's codes have 8 to 12 digits
+   * (contract `kinoRoom.codeDigits.webMin`), and `join` takes no code: the press opens Kino's own dialog where the person types it,
+   * and the page gets only the join's answer or an error (`cancelled` when the person backed out).
+   */
+  interface Room {
+    open(options?: KinoRoomOpenOptions): Promise<KinoRoomOpened>;
+    join(options: { words: string; name?: string }): Promise<KinoRoomJoined>;
+    send(payload: object, options?: KinoRoomSendOptions): Promise<void>;
+    inbox(options?: KinoRoomInboxOptions): Promise<KinoRoomInbox>;
+    members(options?: { session?: KinoRoomSession }): Promise<KinoRoomMember[]>;
+    close(options?: { session?: KinoRoomSession }): Promise<void>;
+    state(): Promise<KinoRoomState>;
+  }
+
+  /**
+   * Other plugins' doors (the plugin protocol), exactly as the plugin runtime's `kino.plugins`: the game's manifest declares
+   * `consumes` (a screen.web game keeps `"hosts": []`), Kino is the only middleman, and the same validation, rate limits and
+   * error codes ([KinoProtocolErrorCode]; also `internal` for a bridge failure) apply. A call made within 2 s of the person's own input
+   * is the person's action (the provider may then use `kino.ai` for it, on its own quota) and does not use the press up; later ones
+   * still run, as non-action calls. At most 4 calls at once per page (`rate_limited`, never queued).
+   */
+  interface Plugins {
+    call(alias: string, call: string, arg?: unknown): Promise<unknown>;
+    callAll(alias: string, call: string, arg?: unknown, opts?: { only?: string[] }): Promise<KinoCallAllEntry[]>;
+    providers(alias: string): Promise<KinoProviderInfo[]>;
+  }
+
+  /**
+   * The plugin's own script (plugin.js): `call(name, arg)` runs its export `web_<name>(arg, ctx)` and resolves with what it returns
+   * (rejects `bad_args`, `not_found`, `timeout`, `rate_limited` or `failed` with the script's own message); `on(fn)` gets each
+   * message the script sends with `kino.web.post`.
+   */
+  interface Script {
+    call(name: string, arg?: unknown): Promise<unknown>;
+    on(cb: (message: unknown) => void): Unsubscribe;
+  }
+
+  /** `window.kino` inside a `screen.web` page. The object is frozen. */
+  interface Kino {
+    script: Script;
+    device: Device;
+    app: App;
+    storage: Storage;
+    input: Input;
+    haptics: Haptics;
+    motion: Motion;
+    room: Room;
+    image: Images;
+    packs: Packs;
+    plugins: Plugins;
+  }
+}
+
+/**
+ * A `web_<name>` export of a plugin with a `screen.web` page (apiVersion 41): what the page's `kino.script.call(name, arg)` runs.
+ * `ctx.action` is true only within 2 000 ms of the person's real input on the page, once per press: the call then counts as the
+ * person's action, as a `screenEvent` after a tap does (kino.ai, kino.room open and join, kino.coins give...); otherwise it runs
+ * as a screen timer's tick, which those refuse. 20 s per call; what you return reaches the page.
+ */
+type KinoWebScriptExport = (arg: unknown, ctx: { action: boolean }) => unknown | Promise<unknown>;

@@ -19,6 +19,15 @@ test("Aseprite array and hash give the same four frames, durations, tags and hit
   }
 });
 
+test("Piskel MCP export_atlas: frame rects, per-frame durations and tags", () => {
+  const a = parseAtlas(json("piskel-atlas.json"));
+  assert.deepEqual(a.frames.map((f) => [f.x, f.y, f.w, f.h]), [[0, 0, 16, 16], [16, 0, 16, 16], [0, 16, 16, 16], [16, 16, 16, 16]]);
+  assert.deepEqual(a.frames.map((f) => f.durationMs), [100, 100, 200, 100]);
+  assert.deepEqual(a.frames.map((f) => [f.sourceW, f.sourceH, f.offX, f.offY, f.rotated]), Array(4).fill([16, 16, 0, 0, false]));
+  assert.deepEqual(a.anims.run, { frames: [0, 1, 2, 3], direction: "forward", loop: true });
+  assert.deepEqual(a.anims.blink, { frames: [1, 2], direction: "pingpong", loop: true });
+});
+
 test("TexturePacker hash: same positions, trimmed offsets, rotated flag, default duration", () => {
   const a = parseAtlas(json("texturepacker-hash.json"));
   assert.deepEqual(a.frames.map((f) => f.x), [0, 16, 32, 48]);

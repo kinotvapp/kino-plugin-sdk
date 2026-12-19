@@ -167,9 +167,11 @@ export function generateAuthorKey() {
 /**
  * The `screen.web` files this manifest has once Kino has read it: the screen counts only at apiVersion >= signature.webApiVersion,
  * its own or the key of the newest `enhancements` block it merges (a block's `screen` replaces the whole screen). null when none.
- * shortcut: a block Kino would drop as invalid still counts here, because the kit has no screen.web validator yet.
+ * The list is the inline `files` or, with `screen.web.index`, the files of the index that `readIndex(path)` returns (bytes or text, read next to
+ * the manifest; its length and sha256 must match `index`, else it throws, as it does for a web screen with no list or with both forms); pack files follow as `packs/<id>/<path>`, from the pack's own `files` or the index's `packs[id]`.
+ * shortcut: a block Kino would drop as invalid still counts here (validate.mjs reports why it is invalid); upgrade if signing must skip it.
  */
-export function webFilesOf(manifest) {
+export function webFilesOf(manifest, { readIndex } = {}) {
   let level = manifest?.apiVersion || 0;
   let screen = manifest?.screen;
   const blocks = manifest?.enhancements;
@@ -181,8 +183,25 @@ export function webFilesOf(manifest) {
       if (blocks[k] && typeof blocks[k] === "object" && "screen" in blocks[k]) screen = blocks[k].screen;
     }
   }
-  const files = level >= SIG.webApiVersion ? screen?.web?.files : null;
-  return Array.isArray(files) ? files : null;
+  const web = level >= SIG.webApiVersion ? screen?.web : null;
+  if (!web || typeof web !== "object") return null;
+  let files = web.files, byPack = null;
+  if (web.index !== undefined) {
+    if (web.files !== undefined) throw new Error("screen.web has both index and files: use one");
+    const ix = web.index;
+    if (!ix || typeof ix.path !== "string") throw new Error("screen.web.index must be { path, bytes, sha256 }");
+    if (!readIndex) throw new Error(`screen.web.index "${ix.path}": signing needs the index file (pass readIndex)`);
+    const raw = Buffer.from(readIndex(ix.path));
+    if (raw.length !== ix.bytes || createHash("sha256").update(raw).digest("hex") !== ix.sha256) throw new Error(`${ix.path}: size or sha256 differs from screen.web.index: build again`);
+    const idx = JSON.parse(raw.toString("utf8"));
+    files = idx?.files;
+    byPack = idx?.packs ?? {};
+  }
+  if (!Array.isArray(files)) throw new Error("screen.web has no resolvable file list (files or index)");
+  if (!Array.isArray(web.packs) || web.packs.length === 0) return files;
+  // Pack files sign as packs/<id>/<path>, like any other file.
+  const packFiles = web.packs.flatMap((p) => { const l = byPack ? byPack[p?.id] : p?.files; return (Array.isArray(l) ? l : []).map((f) => ({ ...f, path: `packs/${p.id}/${String(f.path).replace(/^\.\//, "")}` })); });
+  return [...files, ...packFiles];
 }
 
 /** The sha256 hex over the declared `screen.web` [files] (`{ path, bytes, sha256 }`), sorted by path; a leading `./` is dropped as the app does. */
@@ -199,21 +218,21 @@ export function signedMessage(script, binding, id, version, files = null) {
 }
 
 /** The manifest's `signature` object for [script], signed with [authorPrivateKeyPem]; v2 when [manifest] has `screen.web`. */
-export function signEntry(script, binding, id, version, authorPrivateKeyPem, manifest = null) {
+export function signEntry(script, binding, id, version, authorPrivateKeyPem, manifest = null, readIndex = undefined) {
   if (!new RegExp(contract.manifest.idPattern).test(String(id))) throw new Error(`invalid plugin id: "${String(id).slice(0, 40)}"`);
   const author = createPrivateKey(authorPrivateKeyPem);
   if (author.asymmetricKeyType !== "ed25519") throw new Error("the author key must be an Ed25519 private key (node sdk/seal.mjs --keygen)");
   return {
     authorKey: rawAuthorKey(author).toString("hex"),
-    value: cryptoSign(null, signedMessage(Buffer.from(script), binding, id, version, webFilesOf(manifest)), author).toString("hex"),
+    value: cryptoSign(null, signedMessage(Buffer.from(script), binding, id, version, webFilesOf(manifest, { readIndex })), author).toString("hex"),
   };
 }
 
 /** True when [signature] (the manifest's object) signs [script] as [id] [version] from [binding]. */
-export function verifyEntry(signature, script, binding, id, version, manifest = null) {
+export function verifyEntry(signature, script, binding, id, version, manifest = null, readIndex = undefined) {
   try {
     const pub = createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(signature.authorKey, "hex")]), format: "der", type: "spki" });
-    return cryptoVerify(null, signedMessage(Buffer.from(script), binding, id, version, webFilesOf(manifest)), pub, Buffer.from(signature.value, "hex"));
+    return cryptoVerify(null, signedMessage(Buffer.from(script), binding, id, version, webFilesOf(manifest, { readIndex })), pub, Buffer.from(signature.value, "hex"));
   } catch {
     return false;
   }
@@ -377,11 +396,11 @@ function mainSign(opt) {
     const keyFile = expandHome(opt("--key")) || "kino-author-key.pem";
     if (!existsSync(keyFile)) throw new Error(`no author key at ${keyFile}: create one once with node sdk/seal.mjs --keygen --key ${keyFile}`);
     const entryFile = join(dirname(manifestFile), m.entry);
-    const signature = signEntry(readFileSync(entryFile), repo, m.id, m.version, readFileSync(keyFile, "utf8"), m);
+    const signature = signEntry(readFileSync(entryFile), repo, m.id, m.version, readFileSync(keyFile, "utf8"), m, (f) => readFileSync(join(dirname(manifestFile), f)));
     m.signature = signature;
     writeFileSync(manifestFile, JSON.stringify(m, null, 2) + "\n");
     console.error(`signed ${entryFile} as ${m.id} ${m.version} for ${normalizeBinding(repo)} with key ${fingerprint(Buffer.from(signature.authorKey, "hex"))}; the signature is in ${manifestFile}`);
-    console.error(`sign again after any change to ${m.entry}${webFilesOf(m) ? ", to any web file (path, size or hash)" : ""} or the version; requires Kino ${SIG.fromApp} or newer`);
+    console.error(`sign again after any change to ${m.entry}${m.screen?.web ? ", to any web file (path, size or hash)" : ""} or the version; requires Kino ${SIG.fromApp} or newer`);
     return 0;
   } catch (e) {
     console.error(e.message);

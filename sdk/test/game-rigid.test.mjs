@@ -275,7 +275,7 @@ test("init --kind game leaves out the rigid module and vendor/; --with rigid cop
     scaffold(rigid, { kind: "game", with: ["rigid"] });
     for (const f of ["game/kit/rigid.mjs", "game/kit/vendor/planck/planck.mjs", "game/kit/vendor/planck/LICENSE.txt"]) assert.ok(existsSync(join(rigid, f)), f);
     const m = JSON.parse(readFileSync(join(rigid, "kino-plugin.json"), "utf8"));
-    assert.ok(m.screen.web.files.some((f) => f.path === "game/kit/vendor/planck/planck.mjs"));
+    assert.ok(JSON.parse(readFileSync(join(rigid, m.screen.web.index.path), "utf8")).files.some((f) => f.path === "game/kit/vendor/planck/planck.mjs"));
     assert.deepEqual((await validate(rigid)).problems, []);
     assert.throws(() => scaffold(join(root, "x"), { kind: "game", with: ["images"] }), /--with/);
     assert.throws(() => scaffold(join(root, "y"), { with: ["rigid"] }), /unknown --with rigid/);

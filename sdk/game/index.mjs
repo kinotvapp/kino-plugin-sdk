@@ -16,3 +16,7 @@ export * from "./path.mjs";
 export * from "./achievements.mjs";
 export * from "./debug.mjs";
 export * from "./tiled.mjs";
+export * from "./motion-input.mjs";
+export * from "./cutscene.mjs";
+export { awaitPack, packProgress, loadPackAssets } from "./packs.mjs";
+export * from "./dialogue.mjs";

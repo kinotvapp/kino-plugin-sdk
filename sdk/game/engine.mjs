@@ -1,9 +1,11 @@
 // Game engine pieces for Kino canvas games (MIT, no dependencies): fixed-step loop, screen fitting, input,
 // collisions, parallax, sound, records and asset loading. Every function takes an injectable `kino`
 // (default globalThis.kino) so it runs under Node with a fake.
-import { Sheet } from "./sprites.mjs";
+import { Sheet, imageUrl } from "./sprites.mjs";
 
 const K = (o) => (o && o.kino) || globalThis.kino;
+/** How long after a claimed finger lifts Kino's tap or swipe for it may still arrive (they cross a different channel). */
+const CLAIM_MS = 400;
 
 /** Fixed timestep loop. o: { hz, maxSteps, kino, now, raf, caf } (now/raf/caf injectable for tests). */
 export function loop({ update, draw }, o = {}) {
@@ -58,22 +60,32 @@ export function fitScreen(canvas, { landscape, portrait, mode = "integer", pixel
  * Input state over kino.input. pressed/released/tapped/swiped last until endFrame(); held until the matching up.
  * o.pointers (from touch.mjs) adds `pointer` (the primary finger/mouse) and lets virtual sticks and touch buttons
  * merge in: joystick() returns the D-pad/arrow keys and any virtual stick as one { dx, dy }; `source` is the last device used.
+ * With pointers, Kino's own tap and swipe from a finger a control claimed (joystick, touchButton, touchLook) are dropped while it
+ * is down and for CLAIM_MS after it lifts. o.auto: false listens to nothing: the game passes each event to feed() itself
+ * (after its dialogue or menu had its turn). o.now is injectable for tests.
  */
 export function input(o = {}) {
   const kino = K(o), held = new Set(), pressed = new Set(), released = new Set(), swipes = new Set(), sticks = [], P = o.pointers;
-  let tap = null, source = null, ptr = null, primary = null;
+  const now = o.now || (() => performance.now());
+  let tap = null, source = null, ptr = null, primary = null, claimedUpAt = -Infinity;
+  const claimed = () => {
+    if (!P) return false;
+    for (const q of P.map.values()) if (q.claimed && q.pressed) return true;
+    return now() - claimedUpAt <= CLAIM_MS;
+  };
   const feed = (e) => {
+    if ((e.type === "tap" || e.type === "swipe") && claimed()) return;
     if (e.source) source = e.source;
     if (e.type === "down") { if (!held.has(e.key)) pressed.add(e.key); held.add(e.key); }
     else if (e.type === "up") { held.delete(e.key); released.add(e.key); }
     else if (e.type === "tap") { tap = { x: e.x, y: e.y }; pressed.add("ok"); }
     else if (e.type === "swipe") swipes.add(e.dir);
   };
-  kino.input.on(feed);
+  if (o.auto !== false) kino.input.on(feed);
   if (P) {
     P.onDown((q) => { source = q.type === "mouse" ? "mouse" : "touch"; if (primary === null) { primary = q.id; ptr = { x: q.x, y: q.y, pressed: true }; } });
     P.onMove((q) => { if (q.id === primary || (primary === null && q.type === "mouse")) ptr = { x: q.x, y: q.y, pressed: q.pressed }; });
-    P.onUp((q) => { if (q.id === primary) { primary = null; ptr = { x: q.x, y: q.y, pressed: false }; } });
+    P.onUp((q) => { if (q.claimed) claimedUpAt = now(); if (q.id === primary) { primary = null; ptr = { x: q.x, y: q.y, pressed: false }; } });
   }
   const axis = (neg, pos) => (held.has(pos) ? 1 : 0) - (held.has(neg) ? 1 : 0);
   const clamp = (v) => Math.max(-1, Math.min(1, v));
@@ -84,6 +96,7 @@ export function input(o = {}) {
     pointers: P, feed, get source() { return source; }, get pointer() { return ptr; },
     touched(q) { source = q.type === "mouse" ? "mouse" : "touch"; }, // a touch control saw a finger land
     attach(stick) { sticks.push(stick); },
+    detach(stick) { const i = sticks.indexOf(stick); if (i >= 0) sticks.splice(i, 1); },
     joystick() {
       let dx = axis("left", "right"), dy = axis("up", "down");
       for (const s of sticks) if (s.active) { dx += s.dx; dy += s.dy; }
@@ -170,19 +183,20 @@ const glMaxTexture = () => {
 const defaultLoadImage = (u) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("image " + u)); i.src = u; });
 
 /**
- * images: {name:url}; sheets: {name: {image,json} | {image,grid} | {frames:[urls]} | url}; sounds: {name:url}.
+ * images: {name: url | {remote}}; sheets: {name: {image,json} | {image,grid} | {frames:[urls]} | url | {remote}}; sounds: {name:url}.
+ * {remote: url, maxBytes?} is fetched by Kino (kino.image.load) and served same-origin.
  * Reports onProgress(done,total), then calls kino.app.ready(). o: { kino, loadImage, loadJson, audio, fetchBytes }.
  */
 export async function loadAssets({ images = {}, sheets = {}, sounds = {} } = {}, onProgress, o = {}) {
-  const kino = K(o), loadImage = o.loadImage || defaultLoadImage, so = { loadImage, loadJson: o.loadJson, maxTextureSize: o.maxTextureSize || glMaxTexture() };
+  const kino = K(o), loadImage = o.loadImage || defaultLoadImage, so = { kino, loadImage, loadJson: o.loadJson, maxTextureSize: o.maxTextureSize || glMaxTexture() };
   const total = Object.keys(images).length + Object.keys(sheets).length + (Object.keys(sounds).length ? 1 : 0);
   let done = 0;
   const tick = (v) => { onProgress?.(++done, total); return v; };
   const assets = { images: {}, sheets: {}, sound: null };
   const jobs = [
-    ...Object.entries(images).map(async ([n, u]) => { assets.images[n] = tick(await loadImage(u)); }),
+    ...Object.entries(images).map(async ([n, u]) => { assets.images[n] = tick(await loadImage(await imageUrl(u, so))); }),
     ...Object.entries(sheets).map(async ([n, d]) => {
-      assets.sheets[n] = tick(typeof d === "string" ? await Sheet.fromImage(d, so)
+      assets.sheets[n] = tick(typeof d === "string" || d.remote ? await Sheet.fromImage(d, so)
         : d.frames ? await Sheet.fromFrames(d.frames, so)
         : d.grid ? await Sheet.fromGrid(d.image, d.grid, so)
         : await Sheet.fromAtlas(d.image, d.json, so));

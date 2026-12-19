@@ -106,7 +106,7 @@ export function scenes(o = {}) {
           const block = 1 + Math.floor(half * 31), sw = Math.max(1, Math.ceil(w / block)), sh = Math.max(1, Math.ceil(h / block));
           if (!off || off.canvas.width !== sw || off.canvas.height !== sh) { const c = mkOff(sw, sh); off = { canvas: c, ctx: c.getContext ? c.getContext("2d") : c }; }
           off.ctx.save(); off.ctx.scale(1 / block, 1 / block); drawScene(a, off.ctx); off.ctx.restore();
-          ctx.imageSmoothingEnabled = false; ctx.drawImage(off.canvas, 0, 0, sw, sh, 0, 0, w, h); ctx.imageSmoothingEnabled = true;
+          ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(off.canvas, 0, 0, sw, sh, 0, 0, w, h); ctx.restore();
           break;
         }
       }

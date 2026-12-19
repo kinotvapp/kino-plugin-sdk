@@ -764,16 +764,74 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   Runnable example / ejemplo ejecutable: [`examples/notice-dest`](examples/notice-dest) (docs:
   https://kinotvapp.github.io/kino-plugins/en/push-notices/, https://kinotvapp.github.io/kino-plugins/push-notices/).
 
-## Games (apiVersion 41, Kino 1.0.1+) / Juegos (apiVersion 41, Kino 1.0.1+)
+## apiVersion 40 (Kino 1.0.0): trailers / tráileres
 
-A plugin can run a local HTML/canvas game as its screen (`screen.web`, offline). The game kit lives in `sdk/game/`; start one with `node sdk/init.mjs <folder> --kind game` (add `--with rigid` for the rigid-body physics module). It needs a Kino release that supports apiVersion 41.
+- **`trailer` capability (apiVersion 40):** a plugin that exports `trailer` can answer with the trailer of a title; the manifest may also use
+  the Kino 1.0.0 additions (`visualBrowser` `options.hide`, `collect.cookiePaths`, screen picture references, `adultsUnlocked`).
+  `contract.json` carries each one with its apiVersion. / Un plugin que exporta `trailer` responde con el tráiler de un título;
+  `contract.json` trae cada novedad de Kino 1.0.0 con su apiVersion.
 
-Un plugin puede correr un juego local HTML/canvas como su pantalla (`screen.web`, sin internet). El kit de juegos está en `sdk/game/`; crea uno con `node sdk/init.mjs <carpeta> --kind game` (añade `--with rigid` para el módulo de cuerpos rígidos). Necesita una versión de Kino con apiVersion 41.
+## apiVersion 41 and 42 (Kino 1.1.0) / apiVersion 41 y 42 (Kino 1.1.0)
+
+- **Web games, `screen.web` (apiVersion 41):** a plugin can run a local HTML/canvas game as its screen, offline. The game kit lives in `sdk/game/`;
+  start one with `node sdk/init.mjs <folder> --kind game` (add `--with rigid` for the rigid-body physics module). It needs Kino 1.1.0 (WebView 124 or
+  newer). Caps: 64 MB a file and 128 MB in all, at most 200 files. The kit also brings the engine modules (scenes, UI, dialogue, cutscenes, raycast,
+  motion input, asset packs) and the 3D data types with a 3D check tile, and `validate.mjs` / `npm run build` hash the game's files for you.
+  Un plugin puede correr un juego local HTML/canvas como su pantalla (`screen.web`, sin internet). El kit de juegos está en `sdk/game/`; crea uno con
+  `node sdk/init.mjs <carpeta> --kind game` (añade `--with rigid` para el módulo de cuerpos rígidos). Necesita Kino 1.1.0 (WebView 124 o más nueva).
+  Topes: 64 MB por archivo y 128 MB en total, hasta 200 archivos. El kit trae los módulos del motor y los tipos de datos 3D.
+- **`devices` in the manifest (apiVersion 42):** the platforms the plugin is for, any of `"phone"`, `"tv"`, `"desktop"` without repeats
+  (`"devices": ["tv"]`); absent means every platform. On a platform it leaves out, Kino hides the plugin from the store and refuses a first install;
+  `validate.mjs` checks the list. / Las plataformas para las que es el plugin; ausente = todas. Kino lo oculta en las demás.
+- **Developer mode (Kino 1.1.0):** push your plugin to a device over adb without publishing it.
+  Turn on Ajustes > Ajustes de todos los perfiles > Plugins > "Modo desarrollador de plugins" and adb debugging on the device, then:
+  `node sdk/dev.mjs push [pluginDir]` (or `npm run push` in a scaffolded plugin), and add `--watch` to push again on every save.
+  Options: `--device <serial>`, `--package <applicationId>` or `--play` (the Google Play build), `--dest app|download`, `--build "<command>"`,
+  `--adb <path>`. It prints Kino's one result line (installed, needs consent on the device, refused: why, or devmode off).
+  Empuja tu plugin a un aparato por adb sin publicarlo; con `--watch` lo vuelve a empujar en cada guardado.
+- **Telegram linking on demand (Kino 1.1.0):** Kino no longer asks for Telegram when the app opens. It asks the person to link it only when they
+  install a plugin that declares `identity` or `vault` (or a bundle that has one), and later as a sheet over that plugin's open screen when it needs
+  it (never over the player). Kino Coins are off for now (`kino.coins` answers as unavailable) and every app theme is free.
+  Kino ya no pide Telegram al abrir: lo pide al instalar un plugin con `identity` o `vault`, y luego sobre la pantalla abierta de ese plugin.
+- **MCP server for your AI assistant (Kino 1.1.0):** see below. / Servidor MCP para tu asistente de IA: ver abajo.
+
+## MCP server / Servidor MCP
+
+`sdk/mcp/` is a zero-dependency MCP server (stdio, Node 18+) that lets your AI assistant write plugins with this kit: 8 tools
+(`kino_docs_search`, `kino_docs_read`, `kino_contract`, `kino_examples`, `kino_create_plugin`, `kino_validate`, `kino_run`, `kino_sign`),
+3 resources (`kino://contract.json`, `kino://kino.d.ts`, `kino://AGENTS.md`) and 3 prompts (`new-plugin`, `debug-plugin`, `upgrade-api-version`).
+The npm package form is not published yet: start it from a clone. Replace `/path/to` with the path of your clone.
+`sdk/mcp/` es un servidor MCP sin dependencias (stdio, Node 18+) para que tu asistente de IA escriba plugins con este kit. Todavía no está
+publicado en npm: arráncalo desde un clon y cambia `/path/to` por la ruta de tu clon.
+
+```
+claude mcp add kino -- node /path/to/kino-plugin-sdk/sdk/mcp/server.mjs
+claude mcp add kino -e KINO_TMDB_KEY=... -- node /path/to/kino-plugin-sdk/sdk/mcp/server.mjs   # with env vars / con variables
+```
+
+Claude Desktop and Cursor / Claude Desktop y Cursor:
+
+```json
+{ "mcpServers": { "kino": { "command": "node", "args": ["/path/to/kino-plugin-sdk/sdk/mcp/server.mjs"] } } }
+```
+
+VS Code (`.vscode/mcp.json`):
+
+```json
+{ "servers": { "kino": { "type": "stdio", "command": "node", "args": ["/path/to/kino-plugin-sdk/sdk/mcp/server.mjs"] } } }
+```
+
+Inside a plugin that already ships `sdk/`, use `node sdk/mcp/server.mjs`. It also works as a CLI: `node sdk/mcp/cli.mjs mcp | init | validate | run | seal`.
+Secrets go in the plugin's `.kino-secrets.json`, which you write by hand: never give them to the assistant (`kino_sign` only takes a name). Author keys
+live in `~/.config/kino/`; a key inside a git repository is refused. `KINO_TMDB_KEY` and `KINO_VAULT_SECRET` go in the client's `env`; `KINO_MCP_DOCS_FILE`
+points to a local docs file for offline use. Full detail in [`sdk/mcp/README.md`](sdk/mcp/README.md). /
+Los secretos van en `.kino-secrets.json`, que escribes a mano: nunca se los pases al asistente. Las llaves de autor viven en `~/.config/kino/`.
 
 ## Tests
 
 ```
 node --test sdk/test/*.test.mjs
+node --test examples/*/test/*.test.mjs
 ```
 
 Some tests read files of the app's repository, which this one does not carry; they are skipped here with the reason. The apiVersion 20 protocol tests run here too, against `fixtures/protocol/`. The apiVersion 15 tests (identity, notifications, stores, `init --store`) run here.
