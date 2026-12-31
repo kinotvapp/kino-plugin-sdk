@@ -813,8 +813,16 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   / Hasta 2 letras propias en tu pantalla; `validate.mjs` las revisa.
 - **`size.width` and `size.height`** in dp; try a narrow phone with `--context '{"size":{"width":360,"height":640}}'`. / El tamaño de la ventana en dp.
 - **`aiProvider` capability:** a plugin that exports `aiAnswer` can be Kino's AI. / Un plugin que exporta `aiAnswer` puede ser la IA de Kino.
-- **`trailerByIds`** in the manifest (Kino 1.2.0 or later, no apiVersion): your `trailer` also answers for titles other plugins listed.
-  / Tu `trailer` responde también por títulos de otros plugins (Kino 1.2.0 en adelante).
+- **`trailerByIds`** in the manifest (no apiVersion; needs Kino 1.2.0 or later, not released yet): your `trailer` also answers for titles other
+  plugins listed. / Tu `trailer` responde también por títulos de otros plugins (Kino 1.2.0 o posterior, aún sin publicar).
+- **Home sections and covers** (`homeSections` capability and manifest list; needs Kino 1.2.0 or later, not released yet): pieces of the phone's
+  Home, drawn by your `homeSection` export (`homeSectionEvent` for what the person does on them). / Secciones y portadas propias en el Inicio del
+  teléfono (necesita Kino 1.2.0 o posterior, aún sin publicar).
+- **`metaMany(query)`** beside `meta` (optional; needs Kino 1.2.0 or later, not released yet): answer about up to 25 titles in one call; a `{width}`
+  mark in `poster`/`backdrop` lets Kino ask for the size it draws. Try `node sdk/run.mjs <folder> metaMany tt0133093`. / Varios títulos en una
+  llamada; `{width}` deja que Kino elija el ancho (Kino 1.2.0 o posterior, aún sin publicar).
+- **`from` in a trailer** (needs Kino 1.2.0 or later, not released yet): one line, at most 24 characters, saying where the video comes from.
+  / Una línea que dice de dónde sale el tráiler (Kino 1.2.0 o posterior, aún sin publicar).
 - The kit's developer push (`dev.mjs push`) now works on Android 14. / El envío en modo desarrollador ya funciona en Android 14.
 
 ## MCP server / Servidor MCP
