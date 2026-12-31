@@ -795,6 +795,28 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   Kino ya no pide Telegram al abrir: lo pide al instalar un plugin con `identity` o `vault`, y luego sobre la pantalla abierta de ese plugin.
 - **MCP server for your AI assistant (Kino 1.1.0):** see below. / Servidor MCP para tu asistente de IA: ver abajo.
 
+## apiVersion 43 (Kino 1.1.1 to 1.1.3) / apiVersion 43 (Kino 1.1.1 a 1.1.3)
+
+- **Store layout (apiVersion 43, Kino 1.1.1):** a store's `storeSync` answer may carry `layout`, tabs of sections made of your own entries. No
+  manifest change. / La respuesta de `storeSync` de una tienda puede traer `layout`: pestañas con secciones de tus entradas.
+- **Kino 1.1.2 (no new apiVersion):** `kino.screen.videoStartAtMs` for the screen's `video` node, and Kino calls `resolve` again when a live
+  channel's file ends. / Kino vuelve a llamar `resolve` cuando termina el archivo de un canal en vivo.
+- **Kino 1.1.3 (no new apiVersion):** a byte stream may list other copies and say how it wants to be read; with `download`, a video your plugin
+  serves itself can be saved, sealed to that device; `kino.pluginVersion` and `kino.pluginRepo`; `go.updateResolver`. / Un stream de bytes puede
+  listar copias y decir cómo leerlo; con `download` se puede guardar en el aparato; `kino.pluginVersion`, `kino.pluginRepo` y `go.updateResolver`.
+
+## apiVersion 44 (Kino 1.2.0 or later, not released yet) / apiVersion 44 (Kino 1.2.0 en adelante, aún sin publicar)
+
+- **Screen drawing** (`caps.includes("drawing")`): hex and gradient colours, `polygon`, `rotate` and `italic` on your screen's nodes. Runnable
+  example: [`examples/screen-drawing`](examples/screen-drawing). / Colores libres, degradados, polígonos, rotación y cursiva en tu pantalla.
+- **Your own fonts** (`screen.fonts`, `caps.includes("fonts")`): up to 2 `.ttf`/`.otf` files of at most 300,000 bytes; `validate.mjs` checks them.
+  / Hasta 2 letras propias en tu pantalla; `validate.mjs` las revisa.
+- **`size.width` and `size.height`** in dp; try a narrow phone with `--context '{"size":{"width":360,"height":640}}'`. / El tamaño de la ventana en dp.
+- **`aiProvider` capability:** a plugin that exports `aiAnswer` can be Kino's AI. / Un plugin que exporta `aiAnswer` puede ser la IA de Kino.
+- **`trailerByIds`** in the manifest (Kino 1.2.0 or later, no apiVersion): your `trailer` also answers for titles other plugins listed.
+  / Tu `trailer` responde también por títulos de otros plugins (Kino 1.2.0 en adelante).
+- The kit's developer push (`dev.mjs push`) now works on Android 14. / El envío en modo desarrollador ya funciona en Android 14.
+
 ## MCP server / Servidor MCP
 
 `sdk/mcp/` is a zero-dependency MCP server (stdio, Node 18+) that lets your AI assistant write plugins with this kit: 9 tools

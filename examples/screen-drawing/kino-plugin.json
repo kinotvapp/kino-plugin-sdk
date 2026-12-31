@@ -1,0 +1,16 @@
+{
+  "id": "screen-drawing",
+  "name": "Dibujos en pantalla",
+  "version": "1.0.0",
+  "apiVersion": 44,
+  "entry": "plugin.js",
+  "description": "Ejemplo de pantalla de plugin: un videoclub dibujado con colores libres, degradados, polígonos, rotación, cursiva y una letra propia, sin imágenes de formas",
+  "author": "kinotvapp",
+  "homepage": "https://kinotvapp.github.io/kino-plugins/",
+  "hosts": ["peach.blender.org"],
+  "capabilities": ["screen"],
+  "screen": {
+    "label": "Dibujos", "labelEn": "Drawing", "icon": "movie", "menuOpens": "screen",
+    "fonts": [{ "id": "kanit", "path": "fonts/kanit.ttf", "sha256": "7a47873c080384a2edf5bb373cc7f208719e198e2cde2604b49839e981f4565d", "bytes": 24472 }]
+  }
+}
