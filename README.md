@@ -242,9 +242,9 @@ the app's rules:
   `{ full, entries, removed?, state? }` (the whole list, or a change); a **live** store (`"pluginStore": { "mode": "live" }`)
   also answers `storeList({ category, sort, cursor })` and `storeSearch({ q, category, cursor })` while the person browses.
   Kino keeps one local index of every store, paints the store from it, applies the owner's blocklist and the 18+ code, and
-  installs through its own consent sheet: a store only hands over addresses. The store view has three tabs, "From Kino"
-  (Kino Plugins' default list), "Community" (everything else from every store; sort, store filter and live stores live
-  here) and "Installed". There is one plugin per id across all stores: when two repos claim an id, the one in Kino Plugins'
+  installs through its own consent sheet: a store only hands over addresses. From Kino 1.3.0 the phone's store view has the
+  tabs "Para ti", "Populares", "Categorías" and "Instalados"; on the TV it keeps "De Kino" (Kino Plugins' default list),
+  "De la comunidad" (everything else from every store) and "Instalados". There is one plugin per id across all stores: when two repos claim an id, the one in Kino Plugins'
   list wins, otherwise one is kept deterministically, and no store may list the id `kino-plugins`. Be ready for `since` to
   be absent at any time: when Kino loses a store's rows it syncs that store from scratch, with no `since` and no `state`,
   and the store must answer its full list. The owner's blocklist is refreshed with every store sync. `node sdk/run.mjs <folder> storeSync [--since n]
@@ -267,8 +267,9 @@ aprobado, pero el `token` solo va a las llaves de `kinoIdentity.tokenAuthors`; e
 `kino.library.watched()` (`season` y `episode` en las series) y `pluginStore` (tu plugin es una fuente de plugins para la tienda
 de Kino: `storeSync`, y `storeList` y `storeSearch` si la tienda es en vivo; `run.mjs <carpeta> storeSync|storeList|storeSearch`;
 `init.mjs mi-tienda --store local|live` arma una tienda). Quien escribe un plugin es responsable de él; Kino solo lo lista.
-La vista de la tienda tiene tres pestañas, «De Kino» (la lista por defecto de Kino Plugins), «De la comunidad» (todo lo demás
-de todas las tiendas, con el orden, el filtro de tiendas y las tiendas en vivo) e «Instalados». Hay un plugin por `id` en todas
+Desde Kino 1.3.0 la vista de la tienda en el celular tiene las pestañas «Para ti», «Populares», «Categorías» e «Instalados»; en
+la TV sigue con «De Kino» (la lista por defecto de Kino Plugins), «De la comunidad» (todo lo demás de todas las tiendas) e
+«Instalados». Hay un plugin por `id` en todas
 las tiendas: si dos repositorios reclaman un `id`, gana el de la lista de Kino Plugins y, si no, se conserva uno de forma
 determinista; ninguna tienda puede listar el `id` `kino-plugins`. Prepárate para que `since` falte en cualquier momento: si Kino
 pierde las filas de una tienda, la sincroniza desde cero, sin `since` ni `state`, y la tienda responde su lista completa. La lista
@@ -825,6 +826,16 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
 - **`from` in a trailer** (Kino 1.2.0): one line, at most 24 characters, saying where the video comes from.
   / Una línea que dice de dónde sale el tráiler (Kino 1.2.0).
 - The kit's developer push (`dev.mjs push`) now works on Android 14. / El envío en modo desarrollador ya funciona en Android 14.
+
+## Kino 1.3.0 (no new apiVersion) / Kino 1.3.0 (sin apiVersion nueva)
+
+- **`screenshots`** in the manifest: up to 8 sample pictures for the plugin store (paths inside your repository or https
+  addresses, png, jpg or webp). It never refuses the plugin; `validate.mjs` warns about what the store cannot use. / Hasta 8
+  imágenes de muestra para la tienda de plugins; `validate.mjs` avisa de las que no sirven.
+- **`pluginStore.github`**: a store that can list GitHub itself declares `"pluginStore": { "github": true }`. Kino then calls
+  `storeSync` with `reason: "github"`, and the answer may carry `more` and `asOf`. Try a round with
+  `node sdk/run.mjs <folder> storeSync --reason github`, and pass the printed `state` back with `--state` for the next one. /
+  Una tienda que sabe listar GitHub por su cuenta lo declara y responde por rondas; pruébala con `run.mjs --reason github`.
 
 ## MCP server / Servidor MCP
 
