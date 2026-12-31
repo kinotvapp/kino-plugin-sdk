@@ -795,15 +795,16 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   Kino ya no pide Telegram al abrir: lo pide al instalar un plugin con `identity` o `vault`, y luego sobre la pantalla abierta de ese plugin.
 - **MCP server for your AI assistant (Kino 1.1.0):** see below. / Servidor MCP para tu asistente de IA: ver abajo.
 
-## apiVersion 43 (Kino 1.1.1 to 1.1.3) / apiVersion 43 (Kino 1.1.1 a 1.1.3)
+## apiVersion 43 (Kino 1.1.1) / apiVersion 43 (Kino 1.1.1)
 
 - **Store layout (apiVersion 43, Kino 1.1.1):** a store's `storeSync` answer may carry `layout`, tabs of sections made of your own entries. No
   manifest change. / La respuesta de `storeSync` de una tienda puede traer `layout`: pestañas con secciones de tus entradas.
 - **Kino 1.1.2 (no new apiVersion):** `kino.screen.videoStartAtMs` for the screen's `video` node, and Kino calls `resolve` again when a live
   channel's file ends. / Kino vuelve a llamar `resolve` cuando termina el archivo de un canal en vivo.
-- **Kino 1.1.3 (no new apiVersion):** a byte stream may list other copies and say how it wants to be read; with `download`, a video your plugin
-  serves itself can be saved, sealed to that device; `kino.pluginVersion` and `kino.pluginRepo`; `go.updateResolver`. / Un stream de bytes puede
-  listar copias y decir cómo leerlo; con `download` se puede guardar en el aparato; `kino.pluginVersion`, `kino.pluginRepo` y `go.updateResolver`.
+- **Kino 1.2.0, not released yet (no new apiVersion):** a byte stream may list other copies and say how it wants to be read; with `download`, a
+  video your plugin serves itself can be saved, sealed to that device; `kino.pluginVersion` and `kino.pluginRepo`; `go.updateResolver`.
+  / Kino 1.2.0, aún sin publicar: un stream de bytes puede listar copias y decir cómo leerlo; con `download` se puede guardar en el aparato;
+  `kino.pluginVersion`, `kino.pluginRepo` y `go.updateResolver`.
 
 ## apiVersion 44 (Kino 1.2.0 or later, not released yet) / apiVersion 44 (Kino 1.2.0 en adelante, aún sin publicar)
 
@@ -813,16 +814,16 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   / Hasta 2 letras propias en tu pantalla; `validate.mjs` las revisa.
 - **`size.width` and `size.height`** in dp; try a narrow phone with `--context '{"size":{"width":360,"height":640}}'`. / El tamaño de la ventana en dp.
 - **`aiProvider` capability:** a plugin that exports `aiAnswer` can be Kino's AI. / Un plugin que exporta `aiAnswer` puede ser la IA de Kino.
-- **`trailerByIds`** in the manifest (no apiVersion; needs Kino 1.2.0 or later, not released yet): your `trailer` also answers for titles other
-  plugins listed. / Tu `trailer` responde también por títulos de otros plugins (Kino 1.2.0 o posterior, aún sin publicar).
-- **Home sections and covers** (`homeSections` capability and manifest list; needs Kino 1.2.0 or later, not released yet): pieces of the phone's
+- **`trailerByIds`** in the manifest (no apiVersion; Kino 1.2.0): your `trailer` also answers for titles other
+  plugins listed. / Tu `trailer` responde también por títulos de otros plugins (Kino 1.2.0).
+- **Home sections and covers** (`homeSections` capability and manifest list; Kino 1.2.0): pieces of the phone's
   Home, drawn by your `homeSection` export (`homeSectionEvent` for what the person does on them). / Secciones y portadas propias en el Inicio del
-  teléfono (necesita Kino 1.2.0 o posterior, aún sin publicar).
-- **`metaMany(query)`** beside `meta` (optional; needs Kino 1.2.0 or later, not released yet): answer about up to 25 titles in one call; a `{width}`
+  teléfono (Kino 1.2.0).
+- **`metaMany(query)`** beside `meta` (optional; Kino 1.2.0): answer about up to 25 titles in one call; a `{width}`
   mark in `poster`/`backdrop` lets Kino ask for the size it draws. Try `node sdk/run.mjs <folder> metaMany tt0133093`. / Varios títulos en una
-  llamada; `{width}` deja que Kino elija el ancho (Kino 1.2.0 o posterior, aún sin publicar).
-- **`from` in a trailer** (needs Kino 1.2.0 or later, not released yet): one line, at most 24 characters, saying where the video comes from.
-  / Una línea que dice de dónde sale el tráiler (Kino 1.2.0 o posterior, aún sin publicar).
+  llamada; `{width}` deja que Kino elija el ancho (Kino 1.2.0).
+- **`from` in a trailer** (Kino 1.2.0): one line, at most 24 characters, saying where the video comes from.
+  / Una línea que dice de dónde sale el tráiler (Kino 1.2.0).
 - The kit's developer push (`dev.mjs push`) now works on Android 14. / El envío en modo desarrollador ya funciona en Android 14.
 
 ## MCP server / Servidor MCP
