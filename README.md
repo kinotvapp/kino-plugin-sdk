@@ -801,12 +801,12 @@ El kit los sigue; cada punto enlaza a la web de documentación, <https://kinotva
   manifest change. / La respuesta de `storeSync` de una tienda puede traer `layout`: pestañas con secciones de tus entradas.
 - **Kino 1.1.2 (no new apiVersion):** `kino.screen.videoStartAtMs` for the screen's `video` node, and Kino calls `resolve` again when a live
   channel's file ends. / Kino vuelve a llamar `resolve` cuando termina el archivo de un canal en vivo.
-- **Kino 1.2.0, not released yet (no new apiVersion):** a byte stream may list other copies and say how it wants to be read; with `download`, a
+- **Kino 1.2.0 (no new apiVersion):** a byte stream may list other copies and say how it wants to be read; with `download`, a
   video your plugin serves itself can be saved, sealed to that device; `kino.pluginVersion` and `kino.pluginRepo`; `go.updateResolver`.
-  / Kino 1.2.0, aún sin publicar: un stream de bytes puede listar copias y decir cómo leerlo; con `download` se puede guardar en el aparato;
+  / Kino 1.2.0: un stream de bytes puede listar copias y decir cómo leerlo; con `download` se puede guardar en el aparato;
   `kino.pluginVersion`, `kino.pluginRepo` y `go.updateResolver`.
 
-## apiVersion 44 (Kino 1.2.0 or later, not released yet) / apiVersion 44 (Kino 1.2.0 en adelante, aún sin publicar)
+## apiVersion 44 (Kino 1.2.0 or later) / apiVersion 44 (Kino 1.2.0 en adelante)
 
 - **Screen drawing** (`caps.includes("drawing")`): hex and gradient colours, `polygon`, `rotate` and `italic` on your screen's nodes. Runnable
   example: [`examples/screen-drawing`](examples/screen-drawing). / Colores libres, degradados, polígonos, rotación y cursiva en tu pantalla.
